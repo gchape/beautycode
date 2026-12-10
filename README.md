@@ -114,7 +114,7 @@ flowchart TD
     Snapshot --> BackupBucket[("S3 backups")]
 ```
 
-Public queries return only published products in active categories. Draft and archived products remain in admin and are unavailable through public product URLs. Stock status is separate: preorder remains visible, while out-of-stock products remain visible with the order button disabled.
+Public catalog and sitemap queries include published products across all categories. Draft and archived products stay in admin. Preorder products remain visible, and out-of-stock products appear with the order button disabled.
 
 Product saves validate input, update product fields and gallery references, and record an audit entry in one transaction. Search triggers keep SQLite FTS synchronized. Existing product slugs remain stable when names change.
 
@@ -252,16 +252,21 @@ chmod 600 .env
 
 Edit `.env` with your real `DOMAIN` and the Terraform outputs recorded in step 2. Replace the `S3_BACKUPS_BUCKET` placeholder with the recorded `backups_bucket` value. Set all three Cloudinary credentials described below before starting production. Preserve `.env` when updating releases.
 
-| Variable                | Example / source            | Purpose                                                |
-| ----------------------- | --------------------------- | ------------------------------------------------------ |
-| `DOMAIN`                | `beautycode.com.ge`         | nginx hostname; Compose derives the app's HTTPS origin |
-| `AWS_REGION`            | Terraform `aws_region`      | Same region as the infrastructure                      |
-| `S3_BACKUPS_BUCKET`     | Terraform `backups_bucket`  | Database snapshots and legacy image backups            |
-| `DB_PATH`               | `/data/beautycode.db`       | SQLite file; set by Compose                            |
-| `CLOUDINARY_CLOUD_NAME` | Cloudinary environment      | Image upload destination                               |
-| `CLOUDINARY_API_KEY`    | Cloudinary API credentials  | Server-side upload authentication                      |
-| `CLOUDINARY_API_SECRET` | Cloudinary API credentials  | Server-only secret; never use a `VITE_` prefix         |
-| `MIGRATIONS_DIR`        | `/app/migrations` in Docker | SQL directory inside the container                     |
+| Variable                     | Example / source            | Purpose                                                |
+| ---------------------------- | --------------------------- | ------------------------------------------------------ |
+| `DOMAIN`                     | `beautycode.com.ge`         | nginx hostname; Compose derives the app's HTTPS origin |
+| `AWS_REGION`                 | Terraform `aws_region`      | Same region as the infrastructure                      |
+| `S3_BACKUPS_BUCKET`          | Terraform `backups_bucket`  | Database snapshots and legacy image backups            |
+| `DB_PATH`                    | `/data/beautycode.db`       | SQLite file; set by Compose                            |
+| `CLOUDINARY_CLOUD_NAME`      | Cloudinary environment      | Image upload destination                               |
+| `CLOUDINARY_API_KEY`         | Cloudinary API credentials  | Server-side upload authentication                      |
+| `CLOUDINARY_API_SECRET`      | Cloudinary API credentials  | Server-only secret; never use a `VITE_` prefix         |
+| `MIGRATIONS_DIR`             | `/app/migrations` in Docker | SQL directory inside the container                     |
+| `FACEBOOK_PAGE_ID`           | Facebook page settings      | Optional; page whose reviews the home page shows       |
+| `FACEBOOK_PAGE_ACCESS_TOKEN` | Meta developer app          | Optional; long-lived Page token, server-only           |
+| `FACEBOOK_APP_SECRET`        | Meta developer app          | Optional; adds `appsecret_proof` to Graph API calls    |
+
+Facebook reviews are optional. With `FACEBOOK_PAGE_ID` and `FACEBOOK_PAGE_ACCESS_TOKEN` set, the server reads the page's overall rating and recommendations from the Graph API (`pages_read_user_content` permission), keeps positive ones with written text, and shows them on the home page with first name and initial only. It also adds the rating to `/llms.txt`. Results are cached in memory for 6 hours and refreshed in the background; if Facebook fails, the last good result stays up, and with no data the section is hidden. The site never shows placeholder reviews. Generate the token for the page in a Meta developer app and exchange it for a long-lived Page token; never prefix it with `VITE_`.
 
 Set `VITE_CRISP_WEBSITE_ID=58954312-2322-4477-a9b3-21af29c98ff1` in `.env` for the Crisp chat widget. This is a public website identifier, not a secret. The official `crisp-sdk-web` package starts loading the widget automatically 1 second after the storefront mounts, without opening the conversation. Clicking a chat button loads it immediately if needed; product chat buttons send the product name, current price, and URL into the conversation. General contact buttons only open chat. Compose passes the identifier into the frontend build, so rebuild the image after changing it. No private Crisp API key is needed or exposed.
 
@@ -356,7 +361,7 @@ cd /srv/beautycode
 ./scripts/deploy.sh <RELEASE_TAG_OR_COMMIT>
 ```
 
-The script backs up the database and legacy local images, checks out the release, builds the image, restarts the app, and polls `/healthz`. It stops at the first failure, and a failed build leaves the running app and the previous checkout in place. The build happens on the host; Terraform creates a 2 GiB swap file to reduce the chance of running out of memory on `t3.small`. This deployment does not guarantee zero downtime.
+The script backs up the database and legacy local images, checks out the release, builds the app image, and tests the new nginx template with the host certificates. If either check fails, it restores the previous checkout. After both checks pass, it recreates the services so nginx renders the release's configuration, then polls `/healthz`. Expect a brief interruption during the restart. Terraform provisions 2 GiB of swap for the on-host build on `t3.small`.
 
 To roll back, run the script with the previous tag or commit, which it prints when it finishes or fails. Review schema migrations before release; rolling back code alone may not work after a schema change. Restore a snapshot compatible with the rollback release if needed.
 
@@ -455,8 +460,9 @@ To explicitly load a configured `.env` for local development:
 node --env-file=.env node_modules/vite/bin/vite.js --port 3000
 ```
 
-The admin editor uploads files and lets you reorder, remove, and describe images;
-it does not have a field for pasting URLs. For console-uploaded assets, update
+The admin editor uploads, replaces, removes, and describes a single cover photo.
+Editing product details or the cover caption preserves existing gallery entries.
+Replacing or removing the photo replaces or clears the gallery. For console-uploaded assets, update
 `product_images.url` in SQL. Use original unsigned delivery URLs such as
 `https://res.cloudinary.com/<cloud>/image/upload/v<version>/<public-id>.webp`.
 PNG, JPEG, and AVIF originals work too; WebP is not required. Keep the version
