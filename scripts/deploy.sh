@@ -19,14 +19,15 @@ main() {
   git checkout --quiet "$REF"
 
   echo "3/5 Building (the running app is untouched if this fails)"
-  if ! $DC build app; then
+  if ! $DC build app || ! $DC run --rm --no-deps nginx nginx -t; then
     git checkout --quiet "$PREVIOUS"
-    echo "Build failed; checkout restored to $PREVIOUS." >&2
+    echo "Build or nginx configuration check failed; checkout restored to $PREVIOUS." >&2
     return 1
   fi
 
   echo "4/5 Restarting"
-  $DC up -d
+  # The nginx entrypoint renders its bind-mounted template at container startup.
+  $DC up -d --force-recreate
 
   echo "5/5 Health check"
   for i in 1 2 3 4 5 6 7 8 9 10; do

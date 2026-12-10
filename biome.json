@@ -16,7 +16,8 @@
 			"*.ts",
 			"*.md",
 			"index.html",
-			"!src/routeTree.gen.ts"
+			"!src/routeTree.gen.ts",
+			"!skills-lock.json"
 		]
 	},
 	"formatter": {

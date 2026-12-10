@@ -2,6 +2,12 @@
 .agents
 .codex
 .aws
+.github
+.vscode
+infra
+*.tfstate*
+*.tfvars
+*.tfplan
 node_modules
 .output
 .tanstack

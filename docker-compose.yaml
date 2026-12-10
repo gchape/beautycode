@@ -47,5 +47,5 @@ services:
       - ./nginx.conf:/etc/nginx/templates/default.conf.template:ro
       - ./secrets/htpasswd:/etc/nginx/htpasswd:ro
       - /etc/letsencrypt:/etc/letsencrypt:ro
-      - /var/www/html:/var/www/html
+      - /var/www/html:/var/www/html:ro
       - ./data/uploads:/srv/uploads:ro

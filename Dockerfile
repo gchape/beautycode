@@ -1,7 +1,8 @@
 FROM node:26.13-alpine AS build
 WORKDIR /app
-RUN npm install --global corepack@latest && corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+ENV CI=true
+RUN npm install --global "$(node -p 'require("./package.json").packageManager')"
 RUN pnpm install --frozen-lockfile
 COPY . .
 ARG SITE_URL
@@ -13,14 +14,12 @@ RUN pnpm build && pnpm prune --prod
 FROM node:26.13-alpine
 WORKDIR /app
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000 MIGRATIONS_DIR=/app/migrations DB_PATH=/data/beautycode.db
-COPY --from=build --chown=node:node /app/.output ./.output
-COPY --from=build --chown=node:node /app/node_modules ./node_modules
-COPY --from=build --chown=node:node /app/package.json ./package.json
-COPY --from=build --chown=node:node /app/migrations ./migrations
-COPY --from=build --chown=node:node /app/scripts ./scripts
-COPY --from=build --chown=node:node /app/src/server ./src/server
-COPY --from=build --chown=node:node /app/src/data ./src/data
-COPY --from=build --chown=node:node /app/src/lib ./src/lib
+COPY --from=build /app/.output ./.output
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/package.json ./package.json
+COPY --from=build /app/migrations ./migrations
+COPY --from=build /app/scripts/backup.ts /app/scripts/restore.ts ./scripts/
+COPY --from=build /app/src/server/backup.ts /app/src/server/config.ts /app/src/server/migrations.ts /app/src/server/storage.ts /app/src/server/transaction.ts ./src/server/
 RUN mkdir -p /data && chown node:node /data
 USER node
 CMD ["node", ".output/server/index.mjs"]
