@@ -1,15 +1,14 @@
-import { cloneElement, type ReactElement, useId } from "react";
-import { Checkbox } from "../ui/checkbox.tsx";
-import { Label } from "../ui/label.tsx";
+import { cloneElement, type ReactElement, type ReactNode, useId } from "react";
+import { cn } from "../../lib/utils.ts";
 
 export function Field({
 	label,
 	hint,
-	className = "",
+	className,
 	children,
 }: {
 	label: string;
-	hint?: string;
+	hint?: ReactNode;
 	className?: string;
 	children: ReactElement<{
 		id?: string;
@@ -24,7 +23,7 @@ export function Field({
 			.filter(Boolean)
 			.join(" ") || undefined;
 	return (
-		<div className={`flex min-w-0 flex-col gap-2 text-sm ${className}`}>
+		<div className={cn("flex min-w-0 flex-col gap-2 text-sm", className)}>
 			<label htmlFor={id} className="font-medium leading-relaxed">
 				{label}
 				{children.props.required && (
@@ -45,42 +44,6 @@ export function Field({
 					{hint}
 				</p>
 			)}
-		</div>
-	);
-}
-
-export function CheckboxField({
-	label,
-	hint,
-	name,
-	defaultChecked,
-}: {
-	label: string;
-	hint: string;
-	name: string;
-	defaultChecked?: boolean;
-}) {
-	const id = useId();
-	return (
-		<div className="col-span-full flex items-start gap-3 rounded-lg border border-border bg-muted/30 p-4">
-			<Checkbox
-				id={id}
-				name={name}
-				defaultChecked={defaultChecked}
-				className="mt-3 size-5 rounded-md"
-				aria-describedby={`${id}-hint`}
-			/>
-			<div className="min-w-0">
-				<Label htmlFor={id} className="min-h-11 leading-relaxed">
-					{label}
-				</Label>
-				<p
-					id={`${id}-hint`}
-					className="m-0 text-sm leading-relaxed text-muted-foreground"
-				>
-					{hint}
-				</p>
-			</div>
 		</div>
 	);
 }

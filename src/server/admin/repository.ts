@@ -31,8 +31,7 @@ export function recordAudit(
 
 export const listProducts = queryAdminProducts;
 
-export const listCategories = (db: DatabaseSync) =>
-	queryCategories(db, { includeInactive: true });
+export const listCategories = (db: DatabaseSync) => queryCategories(db);
 
 export function listAuditLog(db: DatabaseSync, limit = 100) {
 	return db
@@ -67,7 +66,7 @@ export function saveProduct(db: DatabaseSync, raw: unknown, user: string) {
 			? updateProduct(db, input.id, input)
 			: insertProduct(db, input, slug);
 
-		replaceProductImages(db, id, input);
+		saveProductImages(db, id, input);
 		recordAudit(
 			db,
 			user,
@@ -87,17 +86,16 @@ export function saveCategory(db: DatabaseSync, raw: unknown, user: string) {
 
 		const slug = input.slug || uniqueSlug(db, "categories", input.name);
 		db.prepare(
-			`INSERT INTO categories(slug,name,description,icon,sort_order,is_active)
-			 VALUES($slug,$name,$description,$icon,$sort_order,$is_active)
+			`INSERT INTO categories(slug,name,description,icon,sort_order)
+			 VALUES($slug,$name,$description,$icon,$sort_order)
 			 ON CONFLICT(slug) DO UPDATE SET name=excluded.name,description=excluded.description,
-			 icon=excluded.icon,sort_order=excluded.sort_order,is_active=excluded.is_active`,
+			 icon=excluded.icon,sort_order=excluded.sort_order`,
 		).run({
 			slug,
 			name: input.name,
 			description: input.description,
 			icon: input.icon,
 			sort_order: input.sort_order,
-			is_active: Number(input.is_active),
 		});
 		recordAudit(db, user, input.slug ? "update" : "create", "category", slug);
 		return { slug };
@@ -114,9 +112,7 @@ function productFields(input: ProductInput) {
 		sale_price_minor: input.sale_price_minor,
 		stock_status: input.stock_status,
 		status: input.status,
-		sku: input.sku || null,
 		meta_description: input.meta_description,
-		is_featured: Number(input.is_featured),
 		features_json: JSON.stringify(input.features),
 	};
 }
@@ -142,11 +138,19 @@ function updateProduct(db: DatabaseSync, id: number, input: ProductInput) {
 	return id;
 }
 
-function replaceProductImages(
-	db: DatabaseSync,
-	id: number,
-	input: ProductInput,
-) {
+function saveProductImages(db: DatabaseSync, id: number, input: ProductInput) {
+	if (input.image_caption) {
+		const { url, alt } = input.image_caption;
+		const { changes } = db
+			.prepare(`
+			UPDATE product_images SET alt=? WHERE url=? AND id=(
+				SELECT id FROM product_images WHERE product_id=? ORDER BY sort_order, id LIMIT 1
+			)`)
+			.run(alt || input.name, url, id);
+		if (!changes)
+			throw new Response("The cover photo has changed", { status: 409 });
+	}
+	if (!input.images) return;
 	db.prepare("DELETE FROM product_images WHERE product_id=?").run(id);
 	const insert = db.prepare(
 		"INSERT INTO product_images(product_id,url,alt,sort_order) VALUES(?,?,?,?)",

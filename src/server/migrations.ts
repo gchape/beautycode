@@ -16,16 +16,28 @@ const migrations = readdirSync(migrationsDir)
 
 export const latestSchemaVersion = migrations.length;
 
+export function catalogSchemaVersion(db: DatabaseSync) {
+	const version = Number(db.prepare("PRAGMA user_version").get()?.user_version);
+	if (!version) return 0;
+	// The old migration history also used versions 1–3. Their catalog
+	// shapes differ even when the version numbers match.
+	const compatible = db
+		.prepare(`
+		SELECT 1 WHERE EXISTS (SELECT 1 FROM sqlite_schema WHERE type='table' AND name='admin_audit_log')
+		AND (? < 2 OR NOT EXISTS (SELECT 1 FROM pragma_table_info('products') WHERE name='sku'))
+		AND (? < 3 OR NOT EXISTS (SELECT 1 FROM pragma_table_info('categories') WHERE name='is_active'))
+	`)
+		.get(version, version);
+	if (version > latestSchemaVersion || !compatible)
+		throw new Error(
+			"Unsupported database schema version or migration history. Use a fresh database for the consolidated schema.",
+		);
+	return version;
+}
+
 export function migrateDatabase(db: DatabaseSync) {
 	withTransaction(db, () => {
-		const { user_version: current } = db
-			.prepare("PRAGMA user_version")
-			.get() as { user_version: number };
-
-		if (current > latestSchemaVersion)
-			throw new Error(
-				"Database schema is newer than the migration baseline. Use a fresh database for the consolidated schema.",
-			);
+		const current = catalogSchemaVersion(db);
 
 		for (let version = current; version < latestSchemaVersion; version++) {
 			db.exec(readFileSync(join(migrationsDir, migrations[version]), "utf8"));

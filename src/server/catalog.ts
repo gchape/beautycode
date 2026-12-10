@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { epilatorCategory } from "../data/catalog.ts";
 
 const slugInput = z.object({ slug: z.string().min(1).max(200) });
 const searchInput = z.object({ query: z.string().max(200).optional() });
@@ -33,8 +34,8 @@ export const getHomeProducts = createServerFn({ method: "GET" }).handler(
 	async () => {
 		const catalog = await products();
 		return {
-			featured: catalog.list({ featured: true, limit: 6 }),
-			epilators: catalog.list({ category: "ეპილატორები", limit: 2 }),
+			featured: catalog.list({ limit: 6 }),
+			epilators: catalog.list({ category: epilatorCategory, limit: 2 }),
 		};
 	},
 );

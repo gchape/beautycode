@@ -33,7 +33,7 @@ function adminErrorResponse(error: unknown) {
 	if (error instanceof SyntaxError)
 		return json({ error: "არასწორი მონაცემები" }, 400);
 	if (error instanceof Error && error.message.includes("UNIQUE constraint"))
-		return json({ error: "ეს კოდი უკვე გამოყენებულია" }, 409);
+		return json({ error: "ასეთი ჩანაწერი უკვე არსებობს" }, 409);
 
 	console.error("Admin request failed", error);
 	return json({ error: "ოპერაცია ვერ შესრულდა. სცადეთ ხელახლა." }, 500);

@@ -3,12 +3,16 @@ import { categoryIconLabels } from "../../data/labels.ts";
 import { Input } from "../ui/input.tsx";
 import { Select } from "../ui/select.tsx";
 import { Textarea } from "../ui/textarea.tsx";
-import { CheckboxField, Field } from "./field.tsx";
+import { Field } from "./field.tsx";
 
-export function CategoryFields({ category }: { category?: Category }) {
+const iconOptions = Object.entries(categoryIconLabels).map(
+	([value, label]) => ({ value, label }),
+);
+
+export function CategoryDetailsFields({ category }: { category?: Category }) {
 	return (
 		<>
-			<Field label="დასახელება" className="col-span-full">
+			<Field label="დასახელება">
 				<Input
 					name="name"
 					required
@@ -16,22 +20,22 @@ export function CategoryFields({ category }: { category?: Category }) {
 					defaultValue={category?.name}
 				/>
 			</Field>
-			<Field
-				label="აღწერა"
-				className="col-span-full"
-				hint="ეს ტექსტი კატეგორიის გვერდზე გამოჩნდება."
-			>
+			<Field label="აღწერა" hint="ჩანს კატეგორიის გვერდზე.">
 				<Textarea
-					rows={3}
+					rows={4}
 					name="description"
 					maxLength={500}
 					defaultValue={category?.description}
 				/>
 			</Field>
-			<Field
-				label="რიგითობა"
-				hint="დაბალი რიცხვი კატეგორიას სიის დასაწყისში ათავსებს."
-			>
+		</>
+	);
+}
+
+export function CategorySettingsFields({ category }: { category?: Category }) {
+	return (
+		<>
+			<Field label="რიგი" hint="ნაკლები რიცხვი სიის დასაწყისშია.">
 				<Input
 					type="number"
 					name="sort_order"
@@ -41,24 +45,13 @@ export function CategoryFields({ category }: { category?: Category }) {
 					defaultValue={category?.sort_order || 0}
 				/>
 			</Field>
-			<Field
-				label="კატეგორიის სიმბოლო"
-				hint="პატარა ნიშანი კატეგორიის ბარათზე და მობილურ მენიუში."
-			>
-				<Select name="icon" defaultValue={category?.icon || "sparkles"}>
-					{Object.entries(categoryIconLabels).map(([value, label]) => (
-						<option key={value} value={value}>
-							{label}
-						</option>
-					))}
-				</Select>
+			<Field label="სიმბოლო" hint="ჩანს კატეგორიის ბარათზე და მენიუში.">
+				<Select
+					name="icon"
+					defaultValue={category?.icon || "sparkles"}
+					options={iconOptions}
+				/>
 			</Field>
-			<CheckboxField
-				name="is_active"
-				label="საიტზე გამოჩენა"
-				hint="კატეგორია და პროდუქტები საიტზე გამოჩნდება."
-				defaultChecked={category ? category.is_active : true}
-			/>
 		</>
 	);
 }

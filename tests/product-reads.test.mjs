@@ -8,6 +8,7 @@ import {
 	getAdminProduct,
 	queryProduct,
 	queryPublicProducts,
+	querySitemapProducts,
 } from "../src/server/products.ts";
 
 function database(t) {
@@ -18,12 +19,18 @@ function database(t) {
 	return db;
 }
 
-test("public queries hide admin fields, drafts and inactive categories and filter in SQL", (t) => {
+test("public queries hide admin fields and drafts and filter in SQL", (t) => {
 	const db = database(t);
 	const product = queryPublicProducts(db)[0];
 	const admin = getAdminProduct(db, product.id);
-	assert.equal(typeof admin.is_featured, "boolean");
-	assert.equal(typeof queryCategories(db)[0].is_active, "boolean");
+	assert.equal(Object.hasOwn(admin, "is_featured"), false);
+	assert.equal(
+		db
+			.prepare("SELECT 1 FROM pragma_table_info('products') WHERE name='sku'")
+			.get(),
+		undefined,
+	);
+	assert.equal(Object.hasOwn(queryCategories(db)[0], "is_active"), false);
 	for (const field of [
 		"status",
 		"sku",
@@ -40,22 +47,19 @@ test("public queries hide admin fields, drafts and inactive categories and filte
 			(p) => p.category_slug === product.category_slug,
 		),
 	);
-	db.prepare("UPDATE products SET is_featured=0 WHERE id=?").run(product.id);
-	assert.ok(
-		!queryPublicProducts(db, { featured: true, limit: 2 }).some(
-			(p) => p.id === product.id,
-		),
-	);
 	assert.equal(queryPublicProducts(db, { limit: 2 }).length, 2);
 	db.prepare("UPDATE products SET status='draft' WHERE id=?").run(product.id);
 	assert.equal(queryProduct(db, product.slug), null);
+	assert.deepEqual(
+		querySitemapProducts(db).map((row) => ({ ...row })),
+		queryPublicProducts(db).map(({ slug, updated_at }) => ({
+			slug,
+			updated_at,
+		})),
+	);
 	db.prepare("UPDATE products SET status='published' WHERE id=?").run(
 		product.id,
 	);
-	db.prepare("UPDATE categories SET is_active=0 WHERE slug=?").run(
-		product.category_slug,
-	);
-	assert.equal(queryProduct(db, product.slug), null);
 });
 
 test("failed image writes roll back product edits and audit entries", (t) => {

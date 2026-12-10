@@ -3,8 +3,9 @@ import { gelToMinor, productInput } from "./schemas.ts";
 
 export function readProductForm(
 	form: FormData,
-	images: ProductImage[],
+	images: ProductImage[] | undefined,
 	id?: number,
+	caption?: ProductImage,
 ) {
 	const value = (key: string) => String(form.get(key) ?? "").trim();
 	const optionalPrice = (key: string) => {
@@ -20,15 +21,14 @@ export function readProductForm(
 		description: value("description"),
 		price_minor: gelToMinor(value("price")),
 		sale_price_minor: optionalPrice("sale_price"),
-		sku: value("sku") || null,
 		stock_status: value("stock_status"),
 		status: value("status"),
 		meta_description: value("meta_description"),
-		is_featured: form.has("is_featured"),
 		features: value("features")
 			.split(/\r?\n/)
 			.map((line) => line.trim())
 			.filter(Boolean),
 		images,
+		image_caption: caption,
 	});
 }

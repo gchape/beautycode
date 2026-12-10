@@ -13,4 +13,5 @@ export const imageTypeNames = Object.keys(imageTypes) as [
 ];
 
 export const maxImageUploadBytes = 5 * 1024 * 1024;
-export const maxImagesPerProduct = 12;
+/** Each product has exactly one photo; the server rejects more. */
+export const maxImagesPerProduct = 1;

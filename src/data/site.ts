@@ -7,6 +7,7 @@ export const site = {
 		taxId: "ს/კ 412794196",
 		address: "ქ. თბილისი, ვაჟა-ფშაველას 32",
 	},
+	facebookReviews: "https://www.facebook.com/Beatlovegeorgia/reviews",
 	socials: [
 		{ name: "Facebook", href: "https://www.facebook.com/Beatlovegeorgia/" },
 		{ name: "Instagram", href: "https://www.instagram.com/beautycode1_" },

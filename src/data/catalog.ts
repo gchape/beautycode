@@ -6,7 +6,6 @@ export interface Category {
 	description: string;
 	icon: CategoryIcon;
 	sort_order: number;
-	is_active: boolean;
 }
 
 export interface ProductImage {
@@ -33,11 +32,12 @@ export interface PublicProduct {
 
 export interface AdminProduct extends PublicProduct {
 	status: ProductStatus;
-	sku: string | null;
-	is_featured: boolean;
 }
 
 type Priced = Pick<PublicProduct, "price_minor" | "sale_price_minor">;
+
+/** Category compared on the home page and in /llms.txt. */
+export const epilatorCategory = "ეპილატორები";
 
 export const finalPrice = (p: Priced) => p.sale_price_minor ?? p.price_minor;
 

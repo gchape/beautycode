@@ -110,15 +110,16 @@ test("descriptive search triggers synchronize product changes", () => {
 test("pre-consolidation database versions fail before changing data", () => {
 	const db = new DatabaseSync(":memory:");
 	try {
+		const newer = latestSchemaVersion + 1;
 		db.exec(
-			"CREATE TABLE preserved(value TEXT); INSERT INTO preserved VALUES('Keep me'); PRAGMA user_version=3",
+			`CREATE TABLE preserved(value TEXT); INSERT INTO preserved VALUES('Keep me'); PRAGMA user_version=${newer}`,
 		);
 		assert.throws(() => migrateDatabase(db), /fresh database/);
 		assert.equal(
 			db.prepare("SELECT value FROM preserved").get().value,
 			"Keep me",
 		);
-		assert.equal(db.prepare("PRAGMA user_version").get().user_version, 3);
+		assert.equal(db.prepare("PRAGMA user_version").get().user_version, newer);
 		assert.equal(
 			db.prepare("SELECT name FROM sqlite_schema WHERE name='products'").get(),
 			undefined,

@@ -1,64 +1,55 @@
-import { Plus } from "lucide-react";
 import { Tabs } from "radix-ui";
-import { useState } from "react";
+import { Activity } from "react";
 import type { AdminProduct, Category } from "../../data/catalog.ts";
-import { Button } from "../ui/button.tsx";
+import { useAdminView } from "../../lib/admin/use-admin-view.ts";
 import { ProductEditor } from "./product-editor.tsx";
 import { ProductList } from "./product-list.tsx";
-import { AdminSectionHeader } from "./section-header.tsx";
+import { useReturnFocus } from "./use-return-focus.ts";
 
 export function ProductSection({
+	open,
+	onClose,
 	products,
 	categories,
 	onSaved,
 }: {
+	open?: string;
+	onClose: () => void;
 	products: AdminProduct[];
 	categories: Category[];
 	onSaved: () => Promise<void>;
 }) {
-	const [editingProduct, setEditingProduct] = useState<
-		AdminProduct | "new" | null
-	>(null);
-	async function handleSaved() {
-		await onSaved();
-		setEditingProduct(null);
-	}
+	const { go } = useAdminView();
+	const product =
+		open && open !== "new"
+			? products.find(({ id }) => String(id) === open)
+			: undefined;
+	const editing = open === "new" || product !== undefined;
+	useReturnFocus(editing ? open : undefined);
 	return (
 		<Tabs.Content
 			value="products"
 			forceMount
-			className="data-[state=inactive]:hidden"
+			className="outline-none data-[state=inactive]:hidden"
 		>
-			{editingProduct ? (
+			{editing ? (
 				<ProductEditor
-					key={editingProduct === "new" ? "new" : editingProduct.id}
-					product={editingProduct === "new" ? undefined : editingProduct}
+					key={open}
+					product={product}
 					categories={categories}
-					onSaved={handleSaved}
-					onCancel={() => setEditingProduct(null)}
+					onSaved={onSaved}
+					onClose={onClose}
 				/>
-			) : (
-				<>
-					<AdminSectionHeader
-						title="პროდუქტები"
-						description="მართეთ ფასები, მარაგი და გამოქვეყნების სტატუსი."
-					>
-						<Button
-							size="compact"
-							className="px-4"
-							onClick={() => setEditingProduct("new")}
-							disabled={!categories.length}
-						>
-							<Plus size={16} /> პროდუქტის დამატება
-						</Button>
-					</AdminSectionHeader>
-					<ProductList
-						products={products}
-						categories={categories}
-						onEdit={setEditingProduct}
-					/>
-				</>
-			)}
+			) : null}
+			{/* Hidden, not unmounted: search, filters and scroll survive editing. */}
+			<Activity mode={editing ? "hidden" : "visible"}>
+				<ProductList
+					products={products}
+					categories={categories}
+					onEdit={(item) => go({ edit: item.id })}
+					onCreate={() => go({ edit: "new" })}
+				/>
+			</Activity>
 		</Tabs.Content>
 	);
 }

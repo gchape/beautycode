@@ -27,9 +27,7 @@ const product = {
 	sale_price_minor: 1500,
 	status: "draft",
 	stock_status: "in_stock",
-	sku: null,
 	meta_description: "",
-	is_featured: true,
 	features: ["რეჟიმი"],
 	images: [{ url: cleanser, alt: "ვაკუუმი" }],
 };
@@ -80,7 +78,7 @@ test("product edits preserve slugs, exact prices, gallery order and search synch
 				name: "შეცვლილი დასახელება",
 				status: "published",
 				sale_price_minor: 0,
-				images: [{ url: kit, alt: "ნაკრები" }, ...product.images],
+				images: [{ url: kit, alt: "ნაკრები" }],
 			},
 			"editor",
 		);
@@ -88,7 +86,18 @@ test("product edits preserve slugs, exact prices, gallery order and search synch
 		const rows = [getAdminProduct(db, first.id)];
 		assert.equal(rows[0].sale_price_minor, 0);
 		assert.equal(rows[0].images[0].url, kit);
-		assert.equal(rows[0].images.length, 2);
+		assert.equal(rows[0].images.length, 1);
+		assert.throws(() =>
+			saveProduct(
+				db,
+				{
+					...product,
+					id: first.id,
+					images: [...product.images, { url: kit, alt: "" }],
+				},
+				"editor",
+			),
+		);
 		assert.deepEqual(rows[0].features, ["რეჟიმი"]);
 		assert.equal(
 			db
@@ -140,7 +149,52 @@ test("image URLs must be HTTPS; local and unsafe paths are rejected", () => {
 		assert.equal(accepts(bad), false);
 });
 
-test("categories can be reordered, renamed and hidden without changing slugs", () => {
+test("metadata and caption edits preserve legacy galleries and detect a changed cover", () => {
+	const db = database();
+	try {
+		const { id } = saveProduct(db, product, "owner");
+		const legacyUrl = "/uploads/legacy.webp";
+		db.prepare("UPDATE product_images SET url=? WHERE product_id=?").run(
+			legacyUrl,
+			id,
+		);
+		db.prepare(
+			"INSERT INTO product_images(product_id,url,alt,sort_order) VALUES(?,?,?,1)",
+		).run(id, kit, "Kit");
+		const edit = { ...product, id, images: undefined, name: "Updated" };
+		saveProduct(db, edit, "owner");
+		saveProduct(
+			db,
+			{ ...edit, image_caption: { url: legacyUrl, alt: "Cover" } },
+			"owner",
+		);
+		assert.deepEqual(getAdminProduct(db, id).images, [
+			{ url: legacyUrl, alt: "Cover" },
+			{ url: kit, alt: "Kit" },
+		]);
+		assert.throws(
+			() =>
+				saveProduct(
+					db,
+					{
+						...edit,
+						name: "Stale",
+						image_caption: { url: cleanser, alt: "Old cover" },
+					},
+					"owner",
+				),
+			(error) => error.status === 409,
+		);
+		assert.equal(getAdminProduct(db, id).name, "Updated");
+		saveProduct(db, { ...edit, images: [] }, "owner");
+		assert.deepEqual(getAdminProduct(db, id).images, []);
+		assert.throws(() => saveProduct(db, { ...edit, id: undefined }, "owner"));
+	} finally {
+		db.close();
+	}
+});
+
+test("categories can be reordered and renamed without changing slugs", () => {
 	const db = database();
 	try {
 		const input = {
@@ -148,17 +202,16 @@ test("categories can be reordered, renamed and hidden without changing slugs", (
 			description: "აღწერა",
 			icon: "smile",
 			sort_order: 4,
-			is_active: true,
 		};
 		const { slug } = saveCategory(db, input, "owner");
 		saveCategory(
 			db,
-			{ ...input, slug, name: "სხვა სახელი", sort_order: 0, is_active: false },
+			{ ...input, slug, name: "სხვა სახელი", sort_order: 0 },
 			"owner",
 		);
 		const row = db.prepare("SELECT * FROM categories WHERE slug=?").get(slug);
 		assert.equal(row.name, "სხვა სახელი");
-		assert.equal(row.is_active, 0);
+		assert.equal(Object.hasOwn(row, "is_active"), false);
 		assert.equal(row.sort_order, 0);
 	} finally {
 		db.close();
@@ -191,14 +244,10 @@ test("product form preserves zero sale prices and normalizes optional fields", (
 	assert.equal(result.name, "Product");
 	assert.equal(result.price_minor, 1999);
 	assert.equal(result.sale_price_minor, 0);
-	assert.equal(result.sku, null);
-	assert.equal(result.is_featured, false);
 	assert.deepEqual(result.features, ["First", "Second"]);
 	assert.deepEqual(result.images, product.images);
 	form.set("sale_price", "");
-	form.set("is_featured", "on");
 	assert.equal(readProductForm(form, []).sale_price_minor, null);
-	assert.equal(readProductForm(form, []).is_featured, true);
 	form.set("price", "1.999");
 	assert.throws(() => readProductForm(form, []));
 });

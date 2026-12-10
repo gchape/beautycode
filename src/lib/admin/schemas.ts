@@ -29,14 +29,22 @@ export const productInput = z
 		sale_price_minor: priceMinor.nullable(),
 		stock_status: z.enum(stockStatuses),
 		status: z.enum(productStatuses),
-		sku: text(100).nullable(),
 		meta_description: text(300),
-		is_featured: z.boolean(),
 		features: z.array(required(500)).max(50),
 		images: z
 			.array(z.object({ url: imageUrl, alt: text(200) }))
-			.max(maxImagesPerProduct),
+			.max(maxImagesPerProduct)
+			.optional(),
+		// A caption edit identifies an existing cover, including legacy local URLs.
+		image_caption: z.object({ url: required(2048), alt: text(200) }).optional(),
 	})
+	.refine(
+		(p) =>
+			p.images === undefined
+				? p.id !== undefined
+				: p.image_caption === undefined,
+		{ path: ["images"], message: "ფოტოს მონაცემები არასწორია" },
+	)
 	.refine(
 		(p) => p.sale_price_minor === null || p.sale_price_minor <= p.price_minor,
 		{
@@ -53,10 +61,7 @@ export const categoryInput = z.object({
 	description: text(500),
 	icon: z.enum(categoryIconNames),
 	sort_order: z.number().int().min(0).max(10_000),
-	is_active: z.boolean(),
 });
-
-export type CategoryInput = z.infer<typeof categoryInput>;
 
 export function slugify(name: string) {
 	return (

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export type FieldErrors = Record<string, string[]>;
+type FieldErrors = Record<string, string[]>;
 
 const invalidFieldsMessage = "შეამოწმეთ მითითებული ველები";
 const failedMessage = "ოპერაცია ვერ შესრულდა";

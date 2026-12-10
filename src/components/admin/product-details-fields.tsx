@@ -24,28 +24,20 @@ export function ProductDetailsFields({
 				<Input
 					name="brand"
 					maxLength={100}
-					defaultValue={product?.brand || "Beauty Code"}
+					defaultValue={product?.brand ?? "Beauty Code"}
 				/>
 			</Field>
 			<Field label="კატეგორია">
 				<Select
 					name="category_slug"
-					defaultValue={product?.category_slug ?? ""}
+					defaultValue={product?.category_slug}
+					placeholder="აირჩიეთ კატეგორია"
 					required
-				>
-					<option value="" disabled>
-						აირჩიეთ კატეგორია
-					</option>
-					{categories.map((c) => (
-						<option value={c.slug} key={c.slug}>
-							{c.name}
-							{!c.is_active ? " (დამალული)" : ""}
-						</option>
-					))}
-				</Select>
-			</Field>
-			<Field label="SKU / კოდი" hint="შიდა კოდი, სურვილისამებრ.">
-				<Input name="sku" maxLength={100} defaultValue={product?.sku || ""} />
+					options={categories.map((c) => ({
+						value: c.slug,
+						label: c.name,
+					}))}
+				/>
 			</Field>
 		</>
 	);

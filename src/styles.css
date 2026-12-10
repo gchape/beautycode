@@ -3,6 +3,9 @@
 @import "./styles/admin.css";
 @import "./styles/animation.css";
 
+/* ---------- Fonts ----------
+   Mersad, self-hosted. Headings use the bold cuts so they hold their own
+   against product photography; body copy stays at regular weight. */
 @font-face {
 	font-family: "Mersad";
 	font-style: normal;
@@ -10,7 +13,6 @@
 	font-weight: 400;
 	src: url("./assets/fonts/mersad-regular.woff2") format("woff2");
 }
-
 @font-face {
 	font-family: "Mersad";
 	font-style: normal;
@@ -18,7 +20,6 @@
 	font-weight: 500;
 	src: url("./assets/fonts/mersad-medium.woff2") format("woff2");
 }
-
 @font-face {
 	font-family: "Mersad";
 	font-style: normal;
@@ -26,7 +27,6 @@
 	font-weight: 600;
 	src: url("./assets/fonts/mersad-semibold.woff2") format("woff2");
 }
-
 @font-face {
 	font-family: "Mersad";
 	font-style: normal;
@@ -35,28 +35,71 @@
 	src: url("./assets/fonts/mersad-bold.woff2") format("woff2");
 }
 
+/* ---------- Color ----------
+   One warm rose scale (50 = lightest) plus ivory and oxblood anchors.
+   Components use the semantic tokens below, never the raw scale or hex. */
 :root {
-	--rose-surface: #f3e4e9;
-	--rose-surface-strong: #f1e0e7;
-	--background: #fffdfb;
-	--foreground: #2e0003;
-	--primary: #2e0003;
+	--rose-50: #fdf8f8;
+	--rose-100: #f9f1f3;
+	--rose-150: #f5eaee;
+	--rose-200: #f1dfe6;
+	--rose-300: #e4ccd5;
+	--rose-400: #c9a3b2;
+	--rose-500: #b08a99;
+	--rose-600: #7d4459;
+	--rose-700: #5c3a47;
+	--rose-800: #55202f;
+	--ivory: #fffcfa;
+	--champagne: #f8efe8;
+	--oxblood: #2e0306;
+
+	/* Surfaces */
+	--background: var(--ivory);
+	--surface-sunken: var(--rose-50);
+	--surface-image: var(--rose-150);
+	--rose-surface: var(--rose-200);
+	--hero-glow: #f2d6e0;
+	--muted: var(--rose-100);
+	--secondary: var(--rose-200);
+	/* Text */
+	--foreground: var(--oxblood);
+	--muted-foreground: var(--rose-700);
+	--brand: var(--rose-600);
+	--brand-muted: var(--rose-500);
+	/* Actions */
+	--primary: var(--oxblood);
+	--primary-hover: var(--rose-800);
 	--primary-foreground: #fff;
-	--secondary: #f0dbe4;
-	--muted: #f8f1f3;
-	--muted-foreground: #70535d;
-	--border: #e9dfe1;
-	--ring: #63303e;
+	--ring: var(--rose-800);
+	/* Lines */
+	--border: var(--rose-300);
+	--border-strong: var(--rose-400);
+	--input: #947d86;
+	/* Status */
+	--success: #2f6b4f;
+	--success-surface: #eaf4ee;
+	--warning: #8a5300;
+	--warning-surface: #fff4e0;
+	--destructive: #b42318;
+	--destructive-surface: #fdf0ee;
+	/* Depth */
+	--overlay: rgb(46 3 6 / 0.3);
+	--shadow-soft: 0 16px 40px rgb(100 48 66 / 0.07);
+	--shadow-raised: 0 20px 60px rgb(46 3 6 / 0.14);
+
 	--radius: 0.75rem;
-	--space-section: clamp(2.5rem, 7vw, 6rem);
-	/* Shared fluid scale: compact on phones, full size on wide screens. */
+	--space-section: clamp(3rem, 8vw, 6.5rem);
+
+	/* Shared fluid type scale: compact on phones, full size on wide screens. */
 	--type-caption: 0.8125rem;
 	--type-body: clamp(0.875rem, 0.825rem + 0.25vw, 1rem);
-	--type-display: clamp(1.5rem, 0.8rem + 3.5vw, 3.5rem);
-	--type-title: clamp(1.375rem, 0.975rem + 2vw, 2.5rem);
-	--type-section: clamp(1.125rem, 0.825rem + 1.5vw, 2rem);
+	--type-display: clamp(1.75rem, 0.95rem + 3.6vw, 3.75rem);
+	--type-title: clamp(1.5rem, 1.05rem + 2vw, 2.625rem);
+	--type-section: clamp(1.25rem, 0.925rem + 1.5vw, 2.125rem);
 	--type-subheading: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);
 	--type-price: clamp(1.375rem, 1.175rem + 1vw, 1.875rem);
+
+	/* shadcn aliases */
 	--card: var(--background);
 	--card-foreground: var(--foreground);
 	--popover: var(--background);
@@ -64,12 +107,21 @@
 	--secondary-foreground: var(--foreground);
 	--accent: var(--secondary);
 	--accent-foreground: var(--foreground);
-	--input: #947d86;
-	--destructive: #b42318;
 }
 @theme inline {
 	--color-rose-surface: var(--rose-surface);
-	--color-rose-surface-strong: var(--rose-surface-strong);
+	--color-surface-sunken: var(--surface-sunken);
+	--color-surface-image: var(--surface-image);
+	--color-brand: var(--brand);
+	--color-brand-muted: var(--brand-muted);
+	--color-border-strong: var(--border-strong);
+	--color-primary-hover: var(--primary-hover);
+	--color-overlay: var(--overlay);
+	--color-success: var(--success);
+	--color-success-surface: var(--success-surface);
+	--color-warning: var(--warning);
+	--color-warning-surface: var(--warning-surface);
+	--color-destructive-surface: var(--destructive-surface);
 	--color-background: var(--background);
 	--color-foreground: var(--foreground);
 	--color-primary: var(--primary);
@@ -101,11 +153,26 @@
 	--text-price: var(--type-price);
 	--text-price--line-height: 1.4;
 	--font-sans: "Mersad", Arial, sans-serif;
+	--font-display: var(--font-sans);
 }
 
 @layer base {
 	html {
 		scrollbar-gutter: stable;
+	}
+	/* Brand the search fields' clear button instead of the default blue ×. */
+	input[type="search"]::-webkit-search-cancel-button {
+		width: 1rem;
+		height: 1rem;
+		appearance: none;
+		background-color: var(--muted-foreground);
+		cursor: pointer;
+		mask:
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E")
+			center / contain no-repeat;
+	}
+	input[type="search"]::-webkit-search-cancel-button:hover {
+		background-color: var(--brand);
 	}
 	* {
 		box-sizing: border-box;
@@ -118,7 +185,11 @@
 		font-size: var(--type-body);
 		line-height: 1.65;
 		overflow-wrap: anywhere;
-		-webkit-font-smoothing: antialiased;
+		text-rendering: optimizeLegibility;
+	}
+	::selection {
+		background: var(--rose-200);
+		color: var(--foreground);
 	}
 	a {
 		color: inherit;
@@ -148,9 +219,9 @@
 	}
 	a,
 	button {
-		transition:
-			background-color var(--duration-feedback),
-			color var(--duration-feedback);
+		transition-property: background-color, border-color, color, scale;
+		transition-duration: var(--duration-feedback);
+		transition-timing-function: ease;
 	}
 	button:focus-visible,
 	a:focus-visible,
@@ -159,7 +230,7 @@
 	select:focus-visible,
 	summary:focus-visible {
 		outline: 2px solid var(--ring);
-		outline-offset: 5px;
+		outline-offset: 4px;
 	}
 	h1,
 	h2,
@@ -168,18 +239,23 @@
 		margin-top: 0;
 	}
 	h1,
-	h2,
+	h2 {
+		font-weight: 700;
+		letter-spacing: -0.01em;
+		text-wrap: balance;
+		line-height: 1.3;
+	}
 	h3 {
 		font-weight: 600;
 		text-wrap: balance;
-		line-height: 1.35;
+		line-height: 1.4;
 	}
 	p {
 		line-height: 1.75;
+		text-wrap: pretty;
 	}
 	h1 {
 		font-size: var(--type-title);
-		line-height: 1.35;
 	}
 	h2 {
 		font-size: var(--type-section);
@@ -207,40 +283,55 @@
 
 @utility page-section {
 	min-height: 60vh;
-	padding-block: 2rem var(--space-section);
+	padding-block: 1.5rem var(--space-section);
 	& > h1 {
-		margin-block: 1rem 2rem;
-		font-size: var(--type-title);
+		margin-block: 0.5rem 2rem;
 	}
 }
 
 @utility heading-display {
 	font-size: var(--type-display);
-	line-height: 1.3;
-	font-weight: 600;
+	line-height: 1.22;
+	font-weight: 700;
+	letter-spacing: -0.015em;
 	text-wrap: balance;
 }
 @utility heading-title {
 	font-size: var(--type-title);
-	line-height: 1.35;
-	font-weight: 600;
+	line-height: 1.3;
+	font-weight: 700;
 	text-wrap: balance;
 }
 @utility heading-section {
 	font-size: var(--type-section);
-	line-height: 1.4;
-	font-weight: 600;
+	line-height: 1.35;
+	font-weight: 700;
 	text-wrap: balance;
 }
 @utility text-eyebrow {
 	font-size: var(--type-caption);
 	line-height: 1.5;
-	font-weight: 500;
-	color: var(--muted-foreground);
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	color: var(--brand);
+}
+@utility surface-image {
+	background: var(--surface-image);
+	color: var(--brand-muted);
 }
 @utility text-reading {
 	font-size: var(--type-body);
 	line-height: 1.8;
 	max-width: 65ch;
 	color: var(--muted-foreground);
+	text-wrap: pretty;
+}
+
+/* Dialogs lock scroll via react-remove-scroll-bar, which compensates for the
+   vanishing scrollbar with a body margin. The page already reserves that space
+   (scrollbar-gutter: stable above), so the compensation would shift every page
+   left while a dialog is open. Unlayered with higher specificity so it wins. */
+html body[data-scroll-locked] {
+	/* biome-ignore lint/complexity/noImportantStyles: Must override the library's injected !important margin. */
+	margin-right: 0 !important;
 }

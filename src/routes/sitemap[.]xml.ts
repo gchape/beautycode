@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { queryCategories } from "../server/categories.ts";
 import { getDatabase } from "../server/database.ts";
-import { queryPublicProducts } from "../server/products.ts";
+import { querySitemapProducts } from "../server/products.ts";
 import { sitemapXml } from "../server/sitemap.ts";
 
 export const Route = createFileRoute("/sitemap.xml")({
@@ -10,7 +10,7 @@ export const Route = createFileRoute("/sitemap.xml")({
 			GET: () => {
 				const db = getDatabase();
 				return new Response(
-					sitemapXml(queryCategories(db), queryPublicProducts(db)),
+					sitemapXml(queryCategories(db), querySitemapProducts(db)),
 					{
 						headers: {
 							"Content-Type": "application/xml; charset=utf-8",

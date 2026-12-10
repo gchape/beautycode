@@ -9,7 +9,7 @@ export function CategoryShowcase() {
 	if (!categories.length) return null;
 	return (
 		<section className="site-container home-section">
-			<SectionHeading title="შეარჩიე კატეგორიით" />
+			<SectionHeading eyebrow="კატეგორიები" title="შეარჩიე კატეგორიით" />
 			<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 				{categories.map((category) => {
 					const Icon = categoryIcons[category.icon];
@@ -18,10 +18,15 @@ export function CategoryShowcase() {
 							key={category.slug}
 							to="/categories/$slug"
 							params={{ slug: category.slug }}
-							className="action-link flex h-full flex-col rounded-xl border border-border p-5 hover:bg-muted sm:p-6"
+							className="action-link category-tile"
 						>
 							<div className="mb-5 flex items-center justify-between">
-								<Icon size={30} strokeWidth={1} aria-hidden="true" />
+								<Icon
+									size={30}
+									strokeWidth={1}
+									className="text-brand"
+									aria-hidden="true"
+								/>
 								<ArrowUpRight
 									className="action-arrow"
 									size={20}

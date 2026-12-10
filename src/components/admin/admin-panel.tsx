@@ -1,132 +1,96 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
-import { DatabaseBackup, History, LayoutGrid, Package, X } from "lucide-react";
+import { Check, CircleAlert, DatabaseBackup, X } from "lucide-react";
 import { Tabs } from "radix-ui";
-import { Activity, useState } from "react";
+import { Activity, useCallback, useEffect, useState } from "react";
+import type { AdminTab } from "../../lib/admin/admin-search.ts";
 import { adminApi } from "../../lib/admin/api.ts";
 import { useAdminData } from "../../lib/admin/use-admin-data.ts";
+import { useAdminView } from "../../lib/admin/use-admin-view.ts";
 import { catalogQueryKey } from "../../lib/catalog-queries.ts";
 import { Button } from "../ui/button.tsx";
 import { LoadingSpinner } from "../ui/loading-spinner.tsx";
 import { AuditLog } from "./audit-log.tsx";
-import { CatalogOverview } from "./catalog-overview.tsx";
 import { CategorySection } from "./category-section.tsx";
 import { ProductSection } from "./product-section.tsx";
 
 const tabs = [
-	["products", "პროდუქტები", Package],
-	["categories", "კატეგორიები", LayoutGrid],
-	["audit", "ისტორია", History],
+	["products", "პროდუქტები"],
+	["categories", "კატეგორიები"],
+	["audit", "ისტორია"],
 ] as const;
+
+type Notice = { message: string; error?: boolean };
 
 export function AdminPanel() {
 	const client = useQueryClient();
 	const router = useRouter();
-	const [tab, setTab] = useState<"products" | "categories" | "audit">(
-		"products",
-	);
-	const [notice, setNotice] = useState<{
-		message: string;
-		error?: boolean;
-	} | null>(null);
+	const { tab, edit, go } = useAdminView();
+	const [editors, setEditors] = useState<Partial<Record<AdminTab, string>>>({});
+	// The URL controls the visible tab. Keep the other tab's editor mounted
+	// so its uncontrolled inputs and pending photo selection survive a visit.
+	if (editors[tab] !== edit) setEditors({ ...editors, [tab]: edit });
+	function closeEditor(owner: AdminTab, key: string | undefined) {
+		const { pathname, search } = router.state.location;
+		if (
+			/^\/admin\/?$/.test(pathname) &&
+			(search.tab ?? "products") === owner &&
+			String(search.edit) === key
+		) {
+			void go({ tab: owner });
+		} else {
+			// A save can finish after the user has switched to another tab.
+			setEditors((previous) =>
+				previous[owner] === key
+					? { ...previous, [owner]: undefined }
+					: previous,
+			);
+		}
+	}
+	const [notice, setNotice] = useState<Notice | null>(null);
+	const dismiss = useCallback(() => setNotice(null), []);
 	const { products, categories, audit } = useAdminData(tab);
-	async function handleSaved() {
+	async function handleSaved(message: string) {
 		await Promise.all([
 			client.invalidateQueries({ queryKey: ["admin"] }),
 			client.invalidateQueries({ queryKey: catalogQueryKey }),
 		]);
 		await router.invalidate();
-		setNotice({ message: "ცვლილებები შენახულია" });
+		setNotice({ message });
 	}
-	const backup = useMutation({
-		mutationFn: () => adminApi("backup", {}),
-		onMutate: () => setNotice(null),
-		onSuccess: () => {
-			setNotice({ message: "სარეზერვო ასლი შენახულია" });
-			return client.invalidateQueries({ queryKey: ["admin", "audit"] });
-		},
-		onError: (error) => setNotice({ message: error.message, error: true }),
-	});
-	const error = products.error || categories.error || audit.error;
+	const error =
+		products.error || categories.error || (tab === "audit" && audit.error);
 	const ready = products.data && categories.data;
 	return (
-		<section
-			className="admin-panel site-container page-section"
-			aria-labelledby="admin-title"
+		<Tabs.Root
+			value={tab}
+			onValueChange={(value) =>
+				go({ tab: value as AdminTab, edit: editors[value as AdminTab] })
+			}
+			activationMode="manual"
+			className="admin-app"
 		>
-			<div className="flex flex-wrap items-center justify-between gap-5">
-				<h1 id="admin-title" className="heading-section m-0">
-					კატალოგის მართვა
-				</h1>
-				<Button
-					size="compact"
-					variant="outline"
-					className="min-w-44 px-4"
-					disabled={backup.isPending}
-					onClick={() => backup.mutate()}
-				>
-					{backup.isPending ? (
-						<LoadingSpinner size={17} />
-					) : (
-						<DatabaseBackup size={17} aria-hidden="true" />
-					)}
-					{backup.isPending ? "იქმნება…" : "სარეზერვო ასლი"}
-				</Button>
-			</div>
-			<CatalogOverview
-				products={products.data || []}
-				pending={products.isPending}
-			/>
-			{import.meta.env.DEV && (
-				<p
-					className="mb-4 border-l-2 border-ring/30 pl-3 text-sm text-muted-foreground"
-					role="status"
-				>
-					საცდელი გარემო — აქ შეტანილი ცვლილებები მთავარ საიტზე არ აისახება.
-				</p>
-			)}
-			<Tabs.Root
-				value={tab}
-				onValueChange={(value) => setTab(value as typeof tab)}
-			>
-				<Tabs.List
-					className="catalog-toolbar grid grid-cols-3 gap-1.5 p-1.5 sm:flex"
-					aria-label="ადმინისტრირების სექციები"
-				>
-					{tabs.map(([value, label, Icon]) => (
-						<Tabs.Trigger
-							key={value}
-							value={value}
-							className="flex min-h-11 min-w-0 items-center sm:min-h-9 justify-center gap-2 rounded-lg border border-border px-2 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-primary data-[state=active]:border-primary data-[state=active]:bg-primary data-[state=active]:text-primary-foreground sm:px-6 sm:text-sm"
-						>
-							<Icon
-								size={17}
-								aria-hidden="true"
-								className="hidden shrink-0 sm:block"
-							/>
+			<div className="site-container admin-bar">
+				<Tabs.List className="admin-tabs" aria-label="ადმინისტრირების სექციები">
+					{tabs.map(([value, label]) => (
+						<Tabs.Trigger key={value} value={value} className="admin-tab">
 							{label}
 						</Tabs.Trigger>
 					))}
 				</Tabs.List>
-				{notice && (
-					<div
-						role={notice.error ? "alert" : "status"}
-						className={`admin-notice flex items-center gap-3 rounded-lg border bg-background p-3 text-sm ${notice.error ? "border-destructive/30 text-destructive" : "bg-muted"}`}
-					>
-						<span className="flex-1 leading-relaxed">{notice.message}</span>
-						<Button
-							variant="ghost"
-							size="icon-lg"
-							onClick={() => setNotice(null)}
-							aria-label="შეტყობინების დახურვა"
-						>
-							<X size={16} />
-						</Button>
-					</div>
-				)}
-				{error && (
-					<div role="alert" className="my-5 text-sm text-destructive">
-						<p className="mb-3">{error.message}</p>
+				<BackupButton onNotice={setNotice} />
+			</div>
+			<main id="main" tabIndex={-1} className="site-container admin-main">
+				<h1 className="sr-only">კატალოგის მართვა</h1>
+				{error ? (
+					<div role="alert" className="admin-empty">
+						<CircleAlert
+							size={28}
+							className="text-destructive"
+							aria-hidden="true"
+						/>
+						<p className="m-0 font-semibold">მონაცემები ვერ ჩაიტვირთა</p>
+						<p className="m-0 text-sm text-muted-foreground">{error.message}</p>
 						<Button
 							size="compact"
 							variant="outline"
@@ -138,37 +102,127 @@ export function AdminPanel() {
 							ხელახლა ცდა
 						</Button>
 					</div>
-				)}
-				{!ready && !error && (
+				) : null}
+				{!ready && !error ? (
 					<p
 						role="status"
-						className="my-8 flex min-h-64 items-start gap-3 text-sm text-muted-foreground"
+						className="admin-empty text-sm text-muted-foreground"
 					>
-						<LoadingSpinner size={19} />
+						<LoadingSpinner size={22} />
 						კატალოგი იტვირთება…
 					</p>
-				)}
-				{ready && (
+				) : null}
+				{ready ? (
 					<>
 						<Activity mode={tab === "products" ? "visible" : "hidden"}>
 							<ProductSection
-								products={products.data || []}
-								categories={categories.data || []}
-								onSaved={handleSaved}
+								open={editors.products}
+								onClose={() => closeEditor("products", editors.products)}
+								products={products.data ?? []}
+								categories={categories.data ?? []}
+								onSaved={() => handleSaved("პროდუქტი შენახულია")}
 							/>
 						</Activity>
 						<Activity mode={tab === "categories" ? "visible" : "hidden"}>
 							<CategorySection
-								categories={categories.data || []}
-								onSaved={handleSaved}
+								open={editors.categories}
+								onClose={() => closeEditor("categories", editors.categories)}
+								categories={categories.data ?? []}
+								products={products.data ?? []}
+								onSaved={() => handleSaved("კატეგორია შენახულია")}
 							/>
 						</Activity>
 					</>
-				)}
-				<Tabs.Content value="audit">
-					<AuditLog entries={audit.data || []} pending={audit.isPending} />
+				) : null}
+				<Tabs.Content value="audit" className="outline-none">
+					{!audit.error || audit.data ? (
+						<AuditLog
+							entries={audit.data ?? []}
+							pending={audit.isPending}
+							products={products.data ?? []}
+							categories={categories.data ?? []}
+						/>
+					) : null}
 				</Tabs.Content>
-			</Tabs.Root>
-		</section>
+			</main>
+			{notice ? <AdminNotice notice={notice} onDismiss={dismiss} /> : null}
+		</Tabs.Root>
+	);
+}
+
+function BackupButton({
+	onNotice,
+}: {
+	onNotice: (notice: Notice | null) => void;
+}) {
+	const client = useQueryClient();
+	const backup = useMutation({
+		mutationFn: () => adminApi("backup", {}),
+		onMutate: () => onNotice(null),
+		onSuccess: () => {
+			onNotice({ message: "სარეზერვო ასლი შენახულია" });
+			return client.invalidateQueries({ queryKey: ["admin", "audit"] });
+		},
+		onError: (error) => onNotice({ message: error.message, error: true }),
+	});
+	return (
+		<Button
+			size="compact"
+			variant="outline"
+			className="px-3 sm:px-4"
+			disabled={backup.isPending}
+			onClick={() => backup.mutate()}
+			aria-label={
+				backup.isPending ? "სარეზერვო ასლი იქმნება" : "სარეზერვო ასლი"
+			}
+		>
+			{backup.isPending ? (
+				<LoadingSpinner size={16} />
+			) : (
+				<DatabaseBackup size={16} aria-hidden="true" />
+			)}
+			<span className="max-sm:hidden" aria-hidden="true">
+				{backup.isPending ? "იქმნება…" : "სარეზერვო ასლი"}
+			</span>
+		</Button>
+	);
+}
+
+/** Success notices clear themselves; errors stay until dismissed. */
+function AdminNotice({
+	notice,
+	onDismiss,
+}: {
+	notice: Notice;
+	onDismiss: () => void;
+}) {
+	useEffect(() => {
+		if (notice.error) return;
+		const timer = setTimeout(onDismiss, 4000);
+		return () => clearTimeout(timer);
+	}, [notice, onDismiss]);
+	return (
+		<div
+			role={notice.error ? "alert" : "status"}
+			className="admin-notice ui-fade-in"
+			data-error={notice.error || undefined}
+		>
+			{notice.error ? (
+				<CircleAlert size={18} className="shrink-0" aria-hidden="true" />
+			) : (
+				<span className="admin-notice-check" aria-hidden="true">
+					<Check size={14} strokeWidth={3} />
+				</span>
+			)}
+			<span className="flex-1 leading-relaxed">{notice.message}</span>
+			<Button
+				variant="ghost"
+				size="icon"
+				onClick={onDismiss}
+				aria-label="შეტყობინების დახურვა"
+			>
+				<X size={16} aria-hidden="true" />
+			</Button>
+		</div>
 	);
 }

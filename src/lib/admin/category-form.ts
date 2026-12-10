@@ -10,6 +10,5 @@ export function readCategoryForm(form: FormData, slug?: string) {
 		description: value("description"),
 		icon: value("icon"),
 		sort_order: sortOrder === "" ? Number.NaN : Number(sortOrder),
-		is_active: form.has("is_active"),
 	});
 }

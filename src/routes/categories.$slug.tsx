@@ -1,6 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Breadcrumb } from "../components/breadcrumb.tsx";
 import { ProductGrid } from "../components/catalog/product-grid.tsx";
+import { PageIntro } from "../components/layout/page-intro.tsx";
 import {
 	categoriesQuery,
 	categoryProductsQuery,
@@ -41,9 +42,12 @@ export const Route = createFileRoute("/categories/$slug")({
 		return (
 			<section className="site-container page-section">
 				<Breadcrumb title={category.name} />
-				<span className="text-eyebrow block">BEAUTY CODE-ის კოლექცია</span>
-				<h1>{category.name}</h1>
-				<p className="text-reading mb-10">{category.description}</p>
+				<PageIntro
+					eyebrow="Beauty Code-ის კოლექცია"
+					title={category.name}
+					description={category.description}
+					meta={`${products.length} პროდუქტი`}
+				/>
 				<h2 className="sr-only">პროდუქტების სია</h2>
 				<ProductGrid products={products} />
 			</section>

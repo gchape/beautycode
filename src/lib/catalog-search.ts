@@ -5,6 +5,7 @@ export const catalogSearchSchema = z.object({
 	q: z.string().max(200).optional(),
 	category: z.string().optional(),
 	discount: z.boolean().optional(),
+	min: z.number().nonnegative().optional(),
 	max: z.number().nonnegative().optional(),
 	sort: z.enum(["newest", "price-asc", "price-desc"]).optional(),
 });
@@ -24,8 +25,9 @@ const sorters: Record<NonNullable<CatalogSearch["sort"]>, Compare> = {
 
 export function filterProducts(
 	products: readonly PublicProduct[],
-	{ category, discount, max, sort = "newest" }: CatalogSearch,
+	{ category, discount, min, max, sort = "newest" }: CatalogSearch,
 ): PublicProduct[] {
+	const minMinor = min === undefined ? 0 : Math.round(min * 100);
 	const maxMinor = max === undefined ? Infinity : Math.round(max * 100);
 
 	return products
@@ -34,8 +36,36 @@ export function filterProducts(
 			return (
 				(!category || product.category_slug === category) &&
 				(!discount || price < product.price_minor) &&
+				price >= minMinor &&
 				price <= maxMinor
 			);
 		})
 		.sort(sorters[sort]);
+}
+
+/** Price bands offered as one-tap filters, in lari. */
+export const pricePresets = [
+	{ label: "100 ₾-მდე", max: 100 },
+	{ label: "100 – 200 ₾", min: 100, max: 200 },
+	{ label: "200 – 400 ₾", min: 200, max: 400 },
+	{ label: "400 ₾ და მეტი", min: 400 },
+] as const satisfies readonly (Pick<CatalogSearch, "min" | "max"> & {
+	label: string;
+})[];
+
+export const hasActiveFilters = (search: CatalogSearch) =>
+	Boolean(
+		search.q ||
+			search.category ||
+			search.discount ||
+			search.min !== undefined ||
+			search.max !== undefined,
+	);
+
+/** Human label for the current price range, or null when unbounded. */
+export function priceRangeLabel({ min, max }: CatalogSearch) {
+	if (min !== undefined && max !== undefined) return `${min} – ${max} ₾`;
+	if (min !== undefined) return `${min} ₾-დან`;
+	if (max !== undefined) return `${max} ₾-მდე`;
+	return null;
 }

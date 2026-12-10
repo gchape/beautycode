@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const optionalNonEmpty = z.string().trim().min(1).optional();
 
-export const serverEnvironmentSchema = z.object({
+const serverEnvironmentSchema = z.object({
 	NODE_ENV: z.enum(["development", "production", "test"]).optional(),
 	HOST: optionalNonEmpty,
 	PORT: z.coerce.number().int().min(1).max(65535).default(3000),
@@ -24,6 +24,15 @@ export const serverEnvironmentSchema = z.object({
 	CLOUDINARY_API_KEY: optionalNonEmpty,
 	CLOUDINARY_API_SECRET: optionalNonEmpty,
 	MIGRATIONS_DIR: optionalNonEmpty,
+	// Facebook page reviews (optional): a Page access token with
+	// pages_read_user_content. Without both, the reviews section is hidden.
+	FACEBOOK_PAGE_ID: optionalNonEmpty,
+	FACEBOOK_PAGE_ACCESS_TOKEN: optionalNonEmpty,
+	FACEBOOK_APP_SECRET: optionalNonEmpty,
+	FACEBOOK_GRAPH_URL: z
+		.string()
+		.url()
+		.default("https://graph.facebook.com/v23.0"),
 });
 
 const productionEnvironmentSchema = serverEnvironmentSchema
@@ -38,10 +47,8 @@ const productionEnvironmentSchema = serverEnvironmentSchema
 	})
 	.extend({ NODE_ENV: z.literal("production") });
 
-export type ServerEnvironment = z.infer<typeof serverEnvironmentSchema>;
-export type ProductionServerEnvironment = z.infer<
-	typeof productionEnvironmentSchema
->;
+type ServerEnvironment = z.infer<typeof serverEnvironmentSchema>;
+type ProductionServerEnvironment = z.infer<typeof productionEnvironmentSchema>;
 
 export function readServerEnvironment(
 	source: NodeJS.ProcessEnv = process.env,

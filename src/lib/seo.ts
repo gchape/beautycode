@@ -1,7 +1,7 @@
 import { finalPrice, type PublicProduct } from "../data/catalog.ts";
 import { cloudinaryUrl } from "./product-images.ts";
 
-export const siteOrigin = (
+const siteOrigin = (
 	import.meta.env?.VITE_SITE_URL || "http://localhost:3000"
 ).replace(/\/$/, "");
 export const absoluteUrl = (path: string) =>
@@ -87,5 +87,19 @@ export function productData(product: PublicProduct) {
 			availability: `https://schema.org/${availability}`,
 			itemCondition: "https://schema.org/NewCondition",
 		},
+	};
+}
+
+/** FAQPage entity for answer engines; answers are the visible plain text. */
+export function faqData(
+	items: readonly { question: string; answer: string }[],
+) {
+	return {
+		"@type": "FAQPage",
+		mainEntity: items.map(({ question, answer }) => ({
+			"@type": "Question",
+			name: question,
+			acceptedAnswer: { "@type": "Answer", text: answer },
+		})),
 	};
 }

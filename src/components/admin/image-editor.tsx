@@ -1,108 +1,138 @@
-import type { Dispatch, SetStateAction } from "react";
-import {
-	imageTypeNames,
-	maxImagesPerProduct,
-	maxImageUploadBytes,
-} from "../../data/image-types.ts";
-import {
-	type EditableImage,
-	useImageUpload,
-} from "../../lib/admin/use-image-upload.ts";
+import { ImagePlus, Trash2, Upload } from "lucide-react";
+import { useId, useState } from "react";
+import type { ProductImage } from "../../data/catalog.ts";
+import { maxImageUploadBytes } from "../../data/image-types.ts";
+import { productImageProps } from "../../lib/product-images.ts";
+import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
 import { LoadingSpinner } from "../ui/loading-spinner.tsx";
 import { Field } from "./field.tsx";
-import { ImageRow } from "./image-row.tsx";
 
+const accept = "image/jpeg,image/png,image/webp,image/avif";
+
+/** One photo per product: upload, replace, describe or remove it. */
 export function ImageEditor({
-	images,
+	image,
 	onChange,
+	busy,
+	error,
+	onUpload,
 }: {
-	images: EditableImage[];
-	onChange: Dispatch<SetStateAction<EditableImage[]>>;
+	image?: ProductImage;
+	onChange: (photo?: ProductImage) => void;
+	busy: boolean;
+	error?: string;
+	onUpload: (file: File) => void;
 }) {
-	const { busy, error, upload } = useImageUpload(images.length, onChange);
-	const full = images.length >= maxImagesPerProduct;
-	function move(index: number, delta: number) {
-		if (
-			index < 0 ||
-			index >= images.length ||
-			index + delta < 0 ||
-			index + delta >= images.length
-		)
-			return;
-		const result = [...images];
-		[result[index], result[index + delta]] = [
-			result[index + delta],
-			result[index],
-		];
-		onChange(result);
-	}
+	const [dragging, setDragging] = useState(false);
+	const inputId = useId();
+	const pick = (files: FileList | null) => {
+		const file = files?.[0];
+		if (file && !busy) onUpload(file);
+	};
+	const fileInput = (
+		<input
+			id={inputId}
+			type="file"
+			className="sr-only"
+			accept={accept}
+			disabled={busy}
+			onChange={(event) => {
+				pick(event.target.files);
+				event.target.value = "";
+			}}
+		/>
+	);
 	return (
-		<fieldset disabled={busy} className="min-w-0">
-			<legend className="sr-only">პროდუქტის ფოტოების მართვა</legend>
-			<Field
-				label="ფოტოების დამატება"
-				hint={`JPG, PNG, WebP, AVIF · ${maxImageUploadBytes / 1024 / 1024} MB-მდე · მაქს. ${maxImagesPerProduct} ფოტო`}
-			>
-				<Input
-					type="file"
-					className="cursor-pointer border-dashed bg-muted/40 p-3 text-sm file:mr-3 file:rounded-md file:bg-secondary file:px-3 file:text-primary"
-					accept={imageTypeNames.join(",")}
-					multiple
-					disabled={full}
-					onChange={(event) => {
-						upload(Array.from(event.target.files ?? []));
-						event.target.value = "";
+		<div className="grid min-w-0 gap-3">
+			{image ? (
+				<div className="admin-photo">
+					<div className="admin-image-frame">
+						<img
+							{...productImageProps(image.url, "10rem", "thumbnail")}
+							alt={image.alt || "პროდუქტის ფოტო"}
+							width="160"
+							height="160"
+							className="size-full object-contain p-2 mix-blend-multiply"
+						/>
+						{busy ? (
+							<span className="admin-photo-busy">
+								<LoadingSpinner size={22} />
+							</span>
+						) : null}
+					</div>
+					<div className="grid min-w-0 content-start gap-3">
+						<Field
+							label="ფოტოს აღწერა"
+							hint="ეხმარება Google-ს და ეკრანის წამკითხველს."
+						>
+							<Input
+								placeholder="რა ჩანს ფოტოზე?"
+								maxLength={200}
+								value={image.alt}
+								onChange={(event) =>
+									onChange({ ...image, alt: event.target.value })
+								}
+							/>
+						</Field>
+						<div className="flex flex-wrap gap-2">
+							<Button size="compact" variant="outline" className="px-4" asChild>
+								<label htmlFor={inputId} aria-disabled={busy || undefined}>
+									{fileInput}
+									<Upload size={15} aria-hidden="true" />
+									{busy ? "იტვირთება…" : "შეცვლა"}
+								</label>
+							</Button>
+							<Button
+								size="compact"
+								variant="ghost"
+								className="px-3 text-destructive hover:bg-destructive-surface"
+								disabled={busy}
+								onClick={() => onChange()}
+							>
+								<Trash2 size={15} aria-hidden="true" />
+								წაშლა
+							</Button>
+						</div>
+					</div>
+				</div>
+			) : (
+				<label
+					htmlFor={inputId}
+					className="admin-dropzone"
+					data-dragging={dragging || undefined}
+					data-disabled={busy || undefined}
+					onDragOver={(event) => {
+						if (busy) return;
+						event.preventDefault();
+						setDragging(true);
 					}}
-				/>
-			</Field>
-			{full && (
-				<p role="status" className="mt-3 text-sm text-muted-foreground">
-					ფოტოების ლიმიტი შევსებულია.
-				</p>
-			)}
-			{busy && (
-				<p
-					role="status"
-					className="mt-4 flex items-center gap-2 text-sm text-muted-foreground"
+					onDragLeave={() => setDragging(false)}
+					onDrop={(event) => {
+						event.preventDefault();
+						setDragging(false);
+						pick(event.dataTransfer.files);
+					}}
 				>
-					<LoadingSpinner size={17} />
-					ფოტოები იტვირთება…
-				</p>
+					{fileInput}
+					{busy ? (
+						<LoadingSpinner size={22} />
+					) : (
+						<ImagePlus size={22} className="text-brand" aria-hidden="true" />
+					)}
+					<span className="font-semibold">
+						{busy ? "ფოტო იტვირთება…" : "ჩააგდე ფოტო აქ ან აირჩიე ფაილი"}
+					</span>
+					<span className="text-caption text-muted-foreground">
+						JPG, PNG, WebP, AVIF · {maxImageUploadBytes / 1024 / 1024} MB-მდე
+					</span>
+				</label>
 			)}
-			{error && (
-				<p
-					role="alert"
-					className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800"
-				>
+			{error ? (
+				<p role="alert" className="admin-inline-error">
 					{error}
 				</p>
-			)}
-			{images.length > 0 && (
-				<p className="mt-5 mb-3 text-caption text-muted-foreground">
-					{images.length} / {maxImagesPerProduct} ფოტო · ისრებით შეცვალეთ
-					თანმიმდევრობა
-				</p>
-			)}
-			<div className="space-y-3">
-				{images.map((image, index) => (
-					<ImageRow
-						key={image.key}
-						image={image}
-						index={index}
-						last={index === images.length - 1}
-						onAltChange={(alt) =>
-							onChange(
-								images.map((item, i) =>
-									i === index ? { ...item, alt } : item,
-								),
-							)
-						}
-						onMove={(delta) => move(index, delta)}
-						onRemove={() => onChange(images.filter((_, i) => i !== index))}
-					/>
-				))}
-			</div>
-		</fieldset>
+			) : null}
+		</div>
 	);
 }

@@ -57,3 +57,16 @@ test("catalog search rejects invalid bounds and sorting options", () => {
 		true,
 	);
 });
+
+test("catalog price range is inclusive at both ends", () => {
+	// Final prices: #1 = 50 ₾ (sale), #2 = 60 ₾ (sale), #3 = 60 ₾.
+	assert.deepEqual(
+		filterProducts(products, { min: 50, max: 50 }).map((p) => p.id),
+		[1],
+	);
+	assert.deepEqual(
+		filterProducts(products, { min: 55 }).map((p) => p.id),
+		[3, 2],
+	);
+	assert.equal(catalogSearchSchema.safeParse({ min: -1 }).success, false);
+});

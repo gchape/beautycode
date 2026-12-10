@@ -9,7 +9,7 @@ const xmlEntities: Record<string, string> = {
 	"'": "&apos;",
 };
 
-export const escapeXml = (value: string) =>
+const escapeXml = (value: string) =>
 	value.replace(/[<>&"']/g, (c) => xmlEntities[c]);
 
 const url = (path: string, lastmod?: string | null) =>
@@ -19,7 +19,10 @@ const url = (path: string, lastmod?: string | null) =>
 
 const staticPaths = ["/", "/products", "/terms", "/returns", "/delivery"];
 
-export function sitemapXml(categories: Category[], products: PublicProduct[]) {
+export function sitemapXml(
+	categories: Pick<Category, "slug">[],
+	products: Pick<PublicProduct, "slug" | "updated_at">[],
+) {
 	const entries = [
 		...staticPaths.map((path) => url(path)),
 		...categories.map((c) => url(categoryPath(c.slug))),

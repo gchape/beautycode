@@ -1,48 +1,67 @@
 import { X } from "lucide-react";
-import type { CatalogSearch } from "../../lib/catalog-search.ts";
-import { Button } from "../ui/button.tsx";
+import {
+	type CatalogSearch,
+	priceRangeLabel,
+} from "../../lib/catalog-search.ts";
+import { useCatalogActions, useCatalogSearch } from "./catalog-state.tsx";
 import { useCategories } from "./category-context.tsx";
 
-export function ActiveFilters({
-	search,
-	onChange,
-}: {
-	search: CatalogSearch;
-	onChange: (values: Partial<CatalogSearch>) => void;
-}) {
+type Chip = { label: string; reset: Partial<CatalogSearch> };
+
+/** Removable chips for every active filter, plus "clear all". */
+export function ActiveFilters() {
+	// Sorting is not a filter: changing it leaves the chips alone.
+	const search = useCatalogSearch(({ q, category, min, max, discount }) => ({
+		q,
+		category,
+		min,
+		max,
+		discount,
+	}));
+	const { update, clear } = useCatalogActions();
 	const categories = useCategories();
-	const filters: { key: keyof CatalogSearch; label: string }[] = [];
-	if (search.q) filters.push({ key: "q", label: `ძიება: ${search.q}` });
+	const chips: Chip[] = [];
+	if (search.q) chips.push({ label: `„${search.q}“`, reset: { q: undefined } });
 	if (search.category)
-		filters.push({
-			key: "category",
+		chips.push({
 			label:
 				categories.find((category) => category.slug === search.category)
 					?.name ?? search.category,
+			reset: { category: undefined },
 		});
-	if (search.discount) filters.push({ key: "discount", label: "ფასდაკლებით" });
-	if (search.max !== undefined)
-		filters.push({ key: "max", label: `მაქს. ფასი: ${search.max} ₾` });
-	if (!filters.length) return null;
+	const price = priceRangeLabel(search);
+	if (price)
+		chips.push({ label: price, reset: { min: undefined, max: undefined } });
+	if (search.discount)
+		chips.push({ label: "ფასდაკლებით", reset: { discount: undefined } });
+	if (!chips.length) return null;
 	return (
 		<ul
 			aria-label="არჩეული ფილტრები"
-			className="mt-3 mb-0 flex list-none flex-wrap gap-2 p-0"
+			className="m-0 flex list-none flex-wrap items-center gap-2 p-0"
 		>
-			{filters.map(({ key, label }) => (
-				<li key={key} className="min-w-0 max-w-full">
-					<Button
-						size="compact"
-						variant="secondary"
-						className="text-left text-xs"
+			{chips.map(({ label, reset }) => (
+				<li key={label} className="min-w-0 max-w-full">
+					<button
+						type="button"
+						className="filter-chip"
 						aria-label={`${label} — ფილტრის მოხსნა`}
-						onClick={() => onChange({ [key]: undefined })}
+						onClick={() => update(reset)}
 					>
 						<span className="min-w-0 wrap-anywhere">{label}</span>
 						<X size={14} aria-hidden="true" />
-					</Button>
+					</button>
 				</li>
 			))}
+			<li>
+				<button
+					type="button"
+					onClick={clear}
+					className="min-h-9 px-2 text-sm font-semibold underline underline-offset-4 hover:text-brand"
+				>
+					ყველას გასუფთავება
+				</button>
+			</li>
 		</ul>
 	);
 }

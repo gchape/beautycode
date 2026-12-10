@@ -9,7 +9,6 @@ const labels: Record<string, string> = {
 	description: "აღწერა",
 	price_minor: "ფასი",
 	sale_price_minor: "ფასდაკლებული ფასი",
-	sku: "SKU / კოდი",
 	stock_status: "მარაგი",
 	status: "სტატუსი",
 	meta_description: "SEO აღწერა",
@@ -36,7 +35,7 @@ export function FormError({ error }: { error: unknown }) {
 			ref={summary}
 			tabIndex={-1}
 			role="alert"
-			className="my-5 flex gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 outline-none"
+			className="mt-5 flex gap-3 rounded-xl border border-destructive/30 bg-destructive-surface p-4 text-sm text-destructive outline-none"
 		>
 			<AlertCircle size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
 			<div className="min-w-0">

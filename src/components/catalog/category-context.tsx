@@ -1,9 +1,9 @@
-import { createContext, type ReactNode, useContext } from "react";
+import { createContext, type ReactNode, use } from "react";
 import type { Category } from "../../data/catalog.ts";
 
 const CategoryContext = createContext<Category[]>([]);
 
-export const useCategories = () => useContext(CategoryContext);
+export const useCategories = () => use(CategoryContext);
 
 export function CategoryProvider({
 	categories,
@@ -12,9 +12,5 @@ export function CategoryProvider({
 	categories: Category[];
 	children: ReactNode;
 }) {
-	return (
-		<CategoryContext.Provider value={categories}>
-			{children}
-		</CategoryContext.Provider>
-	);
+	return <CategoryContext value={categories}>{children}</CategoryContext>;
 }

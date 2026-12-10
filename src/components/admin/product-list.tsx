@@ -1,33 +1,65 @@
-import { Package, Pencil, Search, Star, X } from "lucide-react";
+import { ChevronRight, Package, Plus, Search, X } from "lucide-react";
 import { memo, useDeferredValue, useMemo, useState } from "react";
 import {
 	type AdminProduct,
 	type Category,
 	coverImage,
+	discountPercent,
 	finalPrice,
 	money,
 } from "../../data/catalog.ts";
-import { statusLabels, stockLabels } from "../../data/labels.ts";
+import {
+	type ProductStatus,
+	statusLabels,
+	stockLabels,
+} from "../../data/labels.ts";
 import { productImageProps } from "../../lib/product-images.ts";
 import { Button } from "../ui/button.tsx";
-import { Card } from "../ui/card.tsx";
 import { Input } from "../ui/input.tsx";
 import { Select } from "../ui/select.tsx";
-import { AdminTable } from "./admin-table.tsx";
-import { ProductStatusBadge } from "./product-status.tsx";
+import { ProductStatusBadge, StockDot } from "./product-status.tsx";
+
+type StatusFilter = ProductStatus | "";
 
 export function ProductList({
 	products,
 	categories,
 	onEdit,
+	onCreate,
 }: {
 	products: AdminProduct[];
 	categories: Category[];
-	onEdit?: (product: AdminProduct) => void;
+	onEdit: (product: AdminProduct) => void;
+	onCreate: () => void;
 }) {
 	const [query, setQuery] = useState("");
-	const [status, setStatus] = useState("");
+	const [status, setStatus] = useState<StatusFilter>("");
 	const [category, setCategory] = useState("");
+	const categoryNames = useMemo(
+		() => new Map(categories.map(({ slug, name }) => [slug, name])),
+		[categories],
+	);
+	const categoryOptions = useMemo(
+		() => [
+			{ value: "", label: "ყველა კატეგორია" },
+			...categories.map(({ slug, name }) => ({ value: slug, label: name })),
+		],
+		[categories],
+	);
+	const chips = useMemo(() => {
+		const counts: Record<ProductStatus, number> = {
+			draft: 0,
+			published: 0,
+			archived: 0,
+		};
+		for (const product of products) counts[product.status]++;
+		return [
+			["", "ყველა", products.length],
+			...(Object.keys(statusLabels) as ProductStatus[]).map(
+				(value) => [value, statusLabels[value], counts[value]] as const,
+			),
+		] as const;
+	}, [products]);
 	const deferredQuery = useDeferredValue(query);
 	const term = deferredQuery.trim().toLowerCase();
 	const rows = useMemo(
@@ -36,7 +68,8 @@ export function ProductList({
 				(product) =>
 					(!status || product.status === status) &&
 					(!category || product.category_slug === category) &&
-					`${product.name} ${product.sku || ""}`.toLowerCase().includes(term),
+					(!term ||
+						`${product.name} ${product.brand}`.toLowerCase().includes(term)),
 			),
 		[products, status, category, term],
 	);
@@ -48,177 +81,200 @@ export function ProductList({
 	}
 	return (
 		<>
-			<div className="catalog-toolbar mb-2 grid gap-2 p-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_200px_220px]">
-				<div className="relative col-span-full lg:col-span-1">
+			<div className="admin-section-head">
+				<div>
+					<h2 className="admin-title">პროდუქტები</h2>
+				</div>
+				<Button
+					size="compact"
+					className="px-4"
+					onClick={onCreate}
+					disabled={!categories.length}
+					data-edit="new"
+				>
+					<Plus size={16} aria-hidden="true" />
+					ახალი პროდუქტი
+				</Button>
+			</div>
+			<div className="admin-filters">
+				<div className="relative min-w-0 flex-1">
 					<Search
-						size={18}
+						size={17}
 						className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
 						aria-hidden="true"
 					/>
 					<Input
 						density="compact"
-						className="pl-10"
+						className="pl-9"
 						type="search"
 						aria-label="პროდუქტის ძებნა"
-						placeholder="დასახელება ან კოდი"
+						placeholder="ძებნა: დასახელება ან ბრენდი"
 						value={query}
 						maxLength={200}
 						onChange={(event) => setQuery(event.target.value)}
 					/>
 				</div>
-				<Select
-					density="compact"
-					aria-label="სტატუსით გაფილტვრა"
-					value={status}
-					onChange={(event) => setStatus(event.target.value)}
-				>
-					<option value="">ყველა სტატუსი</option>
-					{Object.entries(statusLabels).map(([value, label]) => (
-						<option key={value} value={value}>
-							{label}
-						</option>
-					))}
-				</Select>
-				<Select
-					density="compact"
-					aria-label="კატეგორიით გაფილტვრა"
-					value={category}
-					onChange={(event) => setCategory(event.target.value)}
-				>
-					<option value="">ყველა კატეგორია</option>
-					{categories.map((item) => (
-						<option key={item.slug} value={item.slug}>
-							{item.name}
-						</option>
-					))}
-				</Select>
+				<div className="w-full sm:w-56">
+					<Select
+						density="compact"
+						aria-label="კატეგორიით გაფილტვრა"
+						value={category}
+						onValueChange={setCategory}
+						options={categoryOptions}
+					/>
+				</div>
 			</div>
-			<div className="mb-2 flex min-h-9 flex-wrap items-center justify-between gap-3 text-sm">
-				<span role="status" className="text-muted-foreground">
-					ნაჩვენებია {rows.length} / {products.length} პროდუქტი
+			<fieldset className="admin-chips">
+				<legend className="sr-only">სტატუსით გაფილტვრა</legend>
+				{chips.map(([value, label, count]) => (
+					<label key={value} className="admin-chip">
+						<input
+							type="radio"
+							name="product-status"
+							className="sr-only"
+							checked={status === value}
+							onChange={() => setStatus(value)}
+						/>
+						{label}
+						<span className="admin-chip-count">{count}</span>
+					</label>
+				))}
+			</fieldset>
+			<div className="admin-results-meta">
+				<span role="status" aria-busy={query !== deferredQuery}>
+					{filtered
+						? `ნაპოვნია ${rows.length} / ${products.length}`
+						: `${products.length} პროდუქტი`}
 				</span>
-				{filtered && (
-					<Button size="compact" variant="ghost" onClick={clear}>
-						<X size={15} aria-hidden="true" />
-						გასუფთავება
+				{filtered ? (
+					<Button size="xs" variant="ghost" className="px-2" onClick={clear}>
+						<X size={14} aria-hidden="true" />
+						ფილტრების გასუფთავება
 					</Button>
-				)}
+				) : null}
 			</div>
 			{rows.length > 0 ? (
-				<div aria-busy={query !== deferredQuery}>
-					<ProductTable rows={rows} onEdit={onEdit} />
-				</div>
+				<ProductRows
+					rows={rows}
+					categoryNames={categoryNames}
+					onEdit={onEdit}
+				/>
 			) : (
-				<Card className="items-center gap-0 px-4 py-10 text-center shadow-none">
+				<div className="admin-empty">
 					<Search
-						size={28}
-						className="mx-auto mb-4 text-muted-foreground"
+						size={26}
+						className="text-muted-foreground"
 						aria-hidden="true"
 					/>
-					<h3 className="mb-2 text-subheading">პროდუქტი ვერ მოიძებნა</h3>
-					<p className="mb-5 text-sm text-muted-foreground">
-						შეცვალეთ საძიებო სიტყვა ან გაასუფთავეთ ფილტრები.
+					<p className="m-0 font-semibold">
+						{products.length
+							? "პროდუქტი ვერ მოიძებნა"
+							: "პროდუქტები ჯერ არ არის"}
 					</p>
-					{filtered && (
-						<Button size="compact" variant="outline" onClick={clear}>
+					<p className="m-0 text-sm text-muted-foreground">
+						{products.length
+							? "შეცვალე საძიებო სიტყვა ან გაასუფთავე ფილტრები."
+							: "დაამატე პირველი პროდუქტი."}
+					</p>
+					{filtered ? (
+						<Button
+							size="compact"
+							variant="outline"
+							className="px-4"
+							onClick={clear}
+						>
 							ფილტრების გასუფთავება
 						</Button>
-					)}
-				</Card>
+					) : null}
+				</div>
 			)}
 		</>
 	);
 }
 
-// Keep the image-heavy table out of the urgent search-input render.
-const ProductTable = memo(function ProductTable({
+// The image-heavy list stays out of the urgent search-input render.
+const ProductRows = memo(function ProductRows({
 	rows,
+	categoryNames,
 	onEdit,
 }: {
 	rows: AdminProduct[];
-	onEdit?: (product: AdminProduct) => void;
+	categoryNames: Map<string, string>;
+	onEdit: (product: AdminProduct) => void;
 }) {
 	return (
-		<AdminTable>
-			<table>
-				<caption className="sr-only">პროდუქტების კატალოგი</caption>
-				<thead>
-					<tr>
-						<th scope="col">პროდუქტი</th>
-						<th scope="col">ფასი</th>
-						<th scope="col">სტატუსი</th>
-						{onEdit && <th scope="col">მოქმედება</th>}
-					</tr>
-				</thead>
-				<tbody>
-					{rows.map((product) => {
-						const cover = coverImage(product);
-						return (
-							<tr key={product.id}>
-								<td className="lg:w-2/5">
-									<div className="flex min-w-0 items-center gap-3">
-										<div className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl border border-border/60 bg-muted/50">
-											{cover ? (
-												<img
-													{...productImageProps(cover, "44px", "thumbnail")}
-													alt=""
-													width="44"
-													height="44"
-													className="size-full object-contain p-1"
-													loading="lazy"
-												/>
-											) : (
-												<Package
-													size={22}
-													className="text-muted-foreground"
-													aria-hidden="true"
-												/>
-											)}
-										</div>
-										<div className="min-w-0">
-											<span className="text-sm font-medium leading-relaxed">
-												{product.name}
-											</span>
-											{product.is_featured && (
-												<Star
-													size={14}
-													className="ml-2 inline fill-amber-100 text-amber-700"
-													aria-label="მთავარ გვერდზე"
-												/>
-											)}
-											<p className="mt-1 mb-0 text-caption text-muted-foreground">
-												{product.sku || product.brand || "კოდის გარეშე"}
-											</p>
-										</div>
-									</div>
-								</td>
-								<td className="font-medium tabular-nums">
-									{money(finalPrice(product))}
-								</td>
-								<td>
-									<ProductStatusBadge status={product.status} />
-									<p className="mt-2 mb-0 text-caption text-muted-foreground">
-										{stockLabels[product.stock_status]}
-									</p>
-								</td>
-								{onEdit && (
-									<td>
-										<Button
-											variant="outline"
-											size="compact"
-											onClick={() => onEdit(product)}
-											aria-label={`${product.name} — რედაქტირება`}
-										>
-											<Pencil size={15} aria-hidden="true" />
-											რედაქტირება
-										</Button>
-									</td>
+		<div className="admin-list">
+			<div className="admin-list-head admin-product-cols" aria-hidden="true">
+				<span />
+				<span>პროდუქტი</span>
+				<span>კატეგორია</span>
+				<span>ფასი</span>
+				<span>მარაგი</span>
+				<span>სტატუსი</span>
+				<span />
+			</div>
+			<ul className="m-0 list-none p-0">
+				{rows.map((product) => {
+					const cover = coverImage(product);
+					const discount = discountPercent(product);
+					return (
+						<li key={product.id} className="admin-row admin-product-cols">
+							<span className="admin-thumb">
+								{cover ? (
+									<img
+										{...productImageProps(cover, "48px", "thumbnail")}
+										alt=""
+										width="48"
+										height="48"
+										loading="lazy"
+									/>
+								) : (
+									<Package size={20} aria-hidden="true" />
 								)}
-							</tr>
-						);
-					})}
-				</tbody>
-			</table>
-		</AdminTable>
+							</span>
+							<span className="min-w-0">
+								<button
+									type="button"
+									className="admin-row-link"
+									data-edit={product.id}
+									onClick={() => onEdit(product)}
+								>
+									{product.name}
+								</button>
+								<span className="admin-row-sub">
+									{product.brand || "ბრენდის გარეშე"}
+								</span>
+							</span>
+							<span className="admin-cell admin-cell-category">
+								{categoryNames.get(product.category_slug) ??
+									product.category_slug}
+							</span>
+							<span className="admin-cell admin-cell-price">
+								<span className="font-semibold">
+									{money(finalPrice(product))}
+								</span>
+								{discount ? (
+									<span className="admin-row-sub">
+										<s>{money(product.price_minor)}</s> −{discount}%
+									</span>
+								) : null}
+							</span>
+							<span className="admin-cell admin-cell-stock">
+								<StockDot status={product.stock_status} />
+								{stockLabels[product.stock_status]}
+							</span>
+							<span className="admin-cell admin-cell-status">
+								<ProductStatusBadge status={product.status} />
+							</span>
+							<ChevronRight
+								size={18}
+								className="admin-row-chevron"
+								aria-hidden="true"
+							/>
+						</li>
+					);
+				})}
+			</ul>
+		</div>
 	);
 });

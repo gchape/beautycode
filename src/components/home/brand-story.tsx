@@ -3,7 +3,7 @@ import { ChatButton } from "../contact/chat-button.tsx";
 export function BrandStory() {
 	return (
 		<section className="site-container home-section">
-			<div className="grid gap-8 rounded-xl bg-rose-surface px-5 py-7 sm:p-10 lg:grid-cols-2 lg:gap-16 lg:p-14">
+			<div className="brand-story grid gap-8 px-5 py-9 sm:p-12 lg:grid-cols-2 lg:gap-16 lg:p-16">
 				<div>
 					<h2 className="heading-section m-0 max-w-[24ch]">
 						ზრუნვას არ სჭირდება
@@ -17,7 +17,7 @@ export function BrandStory() {
 						მოწყობილობა შეგეფერება, მოგვწერე. ერთად შევარჩიოთ ის, რაც შენ
 						გჭირდება.
 					</p>
-					<ChatButton variant="outline">დაგეხმარებით არჩევანში</ChatButton>
+					<ChatButton>დაგეხმარებით არჩევანში</ChatButton>
 				</div>
 			</div>
 		</section>

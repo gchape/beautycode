@@ -8,13 +8,54 @@ export const productHighlights = (product: Pick<PublicProduct, "features">) =>
 		.filter((feature) => !/გარანტია|მიწოდება/.test(feature))
 		.slice(0, 3);
 
+/**
+ * Epilator specs read from each product's feature list. `priority` is how a
+ * shopper would name the spec when it matters most to them; `rule` says
+ * which value wins: the larger number, having it at all, or more entries.
+ */
 export const epilatorComparisonFields = [
-	{ label: "იმპულსები", pattern: /იმპულს/ },
-	{ label: "სიმძლავრე", pattern: /სიმძლავრ/ },
-	{ label: "გაგრილება", pattern: /გაგრილ|მოყინვ/ },
-	{ label: "კომპლექტაცია", pattern: /თავაკ|სათვალ/ },
-	{ label: "რეჟიმები", pattern: /რეჟიმ/ },
-	{ label: "გარანტია", pattern: /გარანტია/ },
+	{
+		key: "power",
+		label: "სიმძლავრე",
+		priority: "მეტი სიმძლავრე",
+		pattern: /სიმძლავრ/,
+		rule: "number",
+	},
+	{
+		key: "kit",
+		label: "კომპლექტაცია",
+		priority: "სრული კომპლექტი",
+		pattern: /თავაკ|სათვალ/,
+		rule: "present",
+	},
+	{
+		key: "modes",
+		label: "რეჟიმები",
+		priority: "მეტი რეჟიმი",
+		pattern: /რეჟიმ/,
+		rule: "count",
+	},
+	{
+		key: "impulses",
+		label: "იმპულსები",
+		priority: "მეტი იმპულსი",
+		pattern: /იმპულს/,
+		rule: "number",
+	},
+	{
+		key: "cooling",
+		label: "გაგრილება",
+		priority: "გაგრილება",
+		pattern: /გაგრილ|მოყინვ/,
+		rule: "present",
+	},
+	{
+		key: "warranty",
+		label: "გარანტია",
+		priority: "გრძელი გარანტია",
+		pattern: /გარანტია/,
+		rule: "number",
+	},
 ] as const;
 
 export const comparisonValue = (

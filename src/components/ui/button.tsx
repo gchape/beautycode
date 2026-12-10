@@ -4,23 +4,25 @@ import type * as React from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-	"inline-flex h-auto max-w-full min-w-0 shrink-0 items-center justify-center gap-3.5 whitespace-normal rounded-lg border border-transparent text-sm font-medium shadow-none disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
+	// Pill-shaped actions; press feedback (scale) lives in animation.css.
+	"inline-flex h-auto max-w-full min-w-0 shrink-0 items-center justify-center gap-2.5 whitespace-normal rounded-full border border-transparent text-sm font-semibold shadow-none disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
 	{
 		variants: {
 			variant: {
-				default: "bg-primary text-primary-foreground hover:bg-[#592132]",
+				default: "bg-primary text-primary-foreground hover:bg-primary-hover",
 				destructive: "bg-destructive text-white",
-				outline: "border-[#cebbc2] bg-transparent hover:bg-secondary",
-				secondary: "bg-secondary",
-				ghost: "bg-transparent hover:bg-secondary",
-				link: "underline underline-offset-4",
+				outline:
+					"border-border-strong bg-transparent hover:border-brand-muted hover:bg-muted",
+				secondary: "bg-secondary hover:bg-rose-surface",
+				ghost: "bg-transparent hover:bg-muted",
+				link: "underline underline-offset-4 hover:text-brand",
 			},
 			size: {
 				default: "min-h-12 px-6 py-3",
 				compact: "min-h-11 gap-2 px-3 py-1.5 text-sm sm:min-h-9",
 				xs: "min-h-7 px-2 py-1 text-xs",
 				sm: "min-h-9 px-3 py-2",
-				lg: "min-h-[52px] px-7 py-3.5",
+				lg: "min-h-13 px-8 py-3.5 text-body",
 				icon: "size-9 min-h-9 gap-0 p-0",
 				"icon-xs": "size-6 min-h-6 gap-0 p-0",
 				"icon-sm": "size-8 min-h-8 gap-0 p-0",
@@ -59,4 +61,4 @@ function Button({
 	);
 }
 
-export { Button, buttonVariants };
+export { Button };

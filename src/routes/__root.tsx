@@ -2,13 +2,12 @@ import type { QueryClient } from "@tanstack/react-query";
 import {
 	createRootRouteWithContext,
 	HeadContent,
-	Link,
 	Scripts,
+	useRouterState,
 } from "@tanstack/react-router";
 import { CategoryProvider } from "../components/catalog/category-context.tsx";
+import { ErrorPage, NotFoundPage } from "../components/status-page.tsx";
 import { Storefront } from "../components/storefront.tsx";
-import { Button } from "../components/ui/button.tsx";
-import { Card } from "../components/ui/card.tsx";
 import { categoriesQuery } from "../lib/catalog-queries.ts";
 import appCss from "../styles.css?url";
 
@@ -44,42 +43,28 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 		}),
 		shellComponent: RootDocument,
 
-		notFoundComponent: () => (
-			<Card asChild variant="empty" className="site-container">
-				<section>
-					<span className="block text-caption font-medium tracking-[0.13em] max-[560px]:text-xs">
-						404
-					</span>
-					<h1>გვერდი ვერ მოიძებნა</h1>
-					<Button asChild>
-						<Link to="/">მთავარ გვერდზე დაბრუნება</Link>
-					</Button>
-				</section>
-			</Card>
-		),
-		errorComponent: ({ reset }) => (
-			<Card asChild variant="empty" className="site-container">
-				<section>
-					<h1>გვერდი ვერ ჩაიტვირთა</h1>
-					<p>გთხოვთ, სცადოთ ხელახლა.</p>
-					<Button onClick={reset}>ხელახლა ცდა</Button>
-				</section>
-			</Card>
-		),
+		notFoundComponent: NotFoundPage,
+		errorComponent: ErrorPage,
 	},
 );
 
 function RootDocument({ children }: { children: React.ReactNode }) {
 	const categories = Route.useLoaderData() ?? [];
+	// The admin is a back office: no shop header, footer, chat or analytics.
+	const admin = useRouterState({
+		select: (state) => /^\/admin(\/|$)/.test(state.location.pathname),
+	});
 	return (
 		<html lang="ka">
 			<head>
 				<HeadContent />
-				<script
-					src="https://analytics.ahrefs.com/analytics.js"
-					data-key="oNtEiR9nW9i/cN0SoaR8gA"
-					async
-				/>
+				{admin ? null : (
+					<script
+						src="https://analytics.ahrefs.com/analytics.js"
+						data-key="oNtEiR9nW9i/cN0SoaR8gA"
+						async
+					/>
+				)}
 			</head>
 			<body>
 				<a
@@ -88,9 +73,13 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				>
 					მთავარ შინაარსზე გადასვლა
 				</a>
-				<CategoryProvider categories={categories}>
-					<Storefront>{children}</Storefront>
-				</CategoryProvider>
+				{admin ? (
+					children
+				) : (
+					<CategoryProvider categories={categories}>
+						<Storefront>{children}</Storefront>
+					</CategoryProvider>
+				)}
 				<Scripts />
 			</body>
 		</html>

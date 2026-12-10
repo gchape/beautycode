@@ -14,7 +14,7 @@ const prefixed = (columns: string) =>
 const publicColumns = prefixed(
 	"id slug name brand category_slug description price_minor sale_price_minor stock_status meta_description features_json created_at updated_at",
 );
-const adminColumns = `${publicColumns}, ${prefixed("status sku is_featured")}`;
+const adminColumns = `${publicColumns}, ${prefixed("status")}`;
 
 type Row = Record<string, unknown>;
 
@@ -23,9 +23,9 @@ function hydrate<T>(db: DatabaseSync, rows: Row[]): T[] {
 	const ids = rows.map((row) => row.id as number);
 	const images = db
 		.prepare(
-			`SELECT product_id, url, alt FROM product_images WHERE product_id IN (${ids.map(() => "?").join(",")}) ORDER BY sort_order, id`,
+			"SELECT product_id, url, alt FROM product_images WHERE product_id IN (SELECT value FROM json_each(?)) ORDER BY product_id, sort_order, id",
 		)
-		.all(...ids);
+		.all(JSON.stringify(ids));
 	const byProduct = Map.groupBy(images, (image) => image.product_id as number);
 
 	return rows.map(({ features_json, ...row }) => ({
@@ -37,11 +37,10 @@ function hydrate<T>(db: DatabaseSync, rows: Row[]): T[] {
 	})) as T[];
 }
 
-export interface PublicProductQuery {
+interface PublicProductQuery {
 	query?: string;
 	category?: string;
 	slug?: string;
-	featured?: boolean;
 	limit?: number;
 }
 
@@ -49,9 +48,8 @@ function publicProductFilters({
 	query = "",
 	category,
 	slug,
-	featured,
 }: PublicProductQuery) {
-	const where = ["p.status='published'", "c.is_active=1"];
+	const where = ["p.status='published'"];
 	const params: SQLInputValue[] = [];
 
 	const tokens = query.slice(0, 200).match(/[\p{L}\p{N}]+/gu) ?? [];
@@ -69,22 +67,39 @@ function publicProductFilters({
 		where.push("p.slug=?");
 		params.push(slug);
 	}
-	if (featured) where.push("p.is_featured=1");
 
 	return { where, params };
+}
+
+function publicProductRows(
+	db: DatabaseSync,
+	columns: string,
+	options: PublicProductQuery = {},
+) {
+	const { where, params } = publicProductFilters(options);
+	let sql = `SELECT ${columns} FROM products p JOIN categories c ON c.slug=p.category_slug WHERE ${where.join(" AND ")} ORDER BY p.created_at DESC, p.id DESC`;
+	if (options.limit) {
+		sql += " LIMIT ?";
+		params.push(options.limit);
+	}
+	return db.prepare(sql).all(...params);
 }
 
 export function queryPublicProducts(
 	db: DatabaseSync,
 	options: PublicProductQuery = {},
-): PublicProduct[] {
-	const { where, params } = publicProductFilters(options);
-	let sql = `SELECT ${publicColumns} FROM products p JOIN categories c ON c.slug=p.category_slug WHERE ${where.join(" AND ")} ORDER BY p.created_at DESC, p.id DESC`;
-	if (options.limit) {
-		sql += " LIMIT ?";
-		params.push(options.limit);
-	}
-	return hydrate<PublicProduct>(db, db.prepare(sql).all(...params));
+) {
+	return hydrate<PublicProduct>(
+		db,
+		publicProductRows(db, publicColumns, options),
+	);
+}
+
+export function querySitemapProducts(db: DatabaseSync) {
+	return publicProductRows(db, "p.slug, p.updated_at") as Pick<
+		PublicProduct,
+		"slug" | "updated_at"
+	>[];
 }
 
 export function queryProduct(db: DatabaseSync, slug: string) {
@@ -101,10 +116,7 @@ function queryAdmin(
 			`SELECT ${adminColumns} FROM products p ${where} ORDER BY p.id DESC`,
 		)
 		.all(...params);
-	return hydrate<AdminProduct>(db, rows).map((product) => ({
-		...product,
-		is_featured: Boolean(product.is_featured),
-	}));
+	return hydrate<AdminProduct>(db, rows);
 }
 
 export const queryAdminProducts = (db: DatabaseSync) => queryAdmin(db);

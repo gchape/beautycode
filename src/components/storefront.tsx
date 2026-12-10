@@ -10,7 +10,7 @@ export function Storefront({ children }: { children: ReactNode }) {
 		<ChatProvider>
 			<Link
 				to="/delivery"
-				className="flex min-h-10 flex-wrap items-center justify-center gap-3.75 bg-secondary px-4 py-1.75 text-sm leading-relaxed max-[560px]:gap-1.75 max-[560px]:text-caption max-[560px]:[&>span]:hidden"
+				className="flex min-h-9 items-center justify-center gap-1.5 border-b border-border px-4 py-1.5 text-caption font-semibold text-muted-foreground hover:text-brand"
 			>
 				უფასო მიწოდება მთელ საქართველოში
 				<ArrowUpRight

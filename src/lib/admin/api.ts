@@ -2,6 +2,8 @@ import { AdminError } from "./errors.ts";
 
 const messages = {
 	unauthorized: "ავტორიზაცია საჭიროა",
+	conflict: "ჩანაწერი შეიცვალა. გახსენი ხელახლა და გაიმეორე ცვლილება.",
+	tooLarge: "მონაცემების ზომა დასაშვებ ზღვარს აღემატება.",
 	failed: "ოპერაცია ვერ შესრულდა",
 };
 
@@ -32,7 +34,13 @@ export async function adminApi<T>(
 	if (!response.ok) {
 		const body = await response.json().catch(() => null);
 		const fallback =
-			response.status === 401 ? messages.unauthorized : messages.failed;
+			(
+				{
+					401: messages.unauthorized,
+					409: messages.conflict,
+					413: messages.tooLarge,
+				} as Record<number, string>
+			)[response.status] ?? messages.failed;
 		throw new AdminError(
 			typeof body?.error === "string" ? body.error : fallback,
 			body?.fieldErrors ?? {},

@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as DeliveryRouteImport } from './routes/delivery'
 import { Route as HealthzRouteImport } from './routes/healthz'
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as ReturnsRouteImport } from './routes/returns'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -44,6 +45,11 @@ const DeliveryRoute = DeliveryRouteImport.update({
 const HealthzRoute = HealthzRouteImport.update({
   id: '/healthz',
   path: '/healthz',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReturnsRoute = ReturnsRouteImport.update({
@@ -112,6 +118,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/delivery': typeof DeliveryRoute
   '/healthz': typeof HealthzRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/returns': typeof ReturnsRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -130,6 +137,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRouteWithChildren
   '/delivery': typeof DeliveryRoute
   '/healthz': typeof HealthzRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/returns': typeof ReturnsRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -149,6 +157,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/delivery': typeof DeliveryRoute
   '/healthz': typeof HealthzRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/returns': typeof ReturnsRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -169,6 +178,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/delivery'
     | '/healthz'
+    | '/llms.txt'
     | '/returns'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -187,6 +197,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/delivery'
     | '/healthz'
+    | '/llms.txt'
     | '/returns'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -205,6 +216,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/delivery'
     | '/healthz'
+    | '/llms.txt'
     | '/returns'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -224,6 +236,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   DeliveryRoute: typeof DeliveryRoute
   HealthzRoute: typeof HealthzRoute
+  LlmsDottxtRoute: typeof LlmsDottxtRoute
   ReturnsRoute: typeof ReturnsRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -261,6 +274,13 @@ declare module '@tanstack/react-router' {
       path: '/healthz'
       fullPath: '/healthz'
       preLoaderRoute: typeof HealthzRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/llms.txt': {
+      id: '/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/llms.txt'
+      preLoaderRoute: typeof LlmsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/returns': {
@@ -373,6 +393,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   DeliveryRoute: DeliveryRoute,
   HealthzRoute: HealthzRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
   ReturnsRoute: ReturnsRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

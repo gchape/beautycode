@@ -1,13 +1,13 @@
 import policies from "../data/policies.json";
 import { Breadcrumb } from "./breadcrumb.tsx";
+import { PageIntro } from "./layout/page-intro.tsx";
 
 export function PolicyPage({ page }: { page: keyof typeof policies }) {
 	const policy = policies[page];
 	return (
 		<article className="site-container page-section max-w-215">
 			<Breadcrumb title={policy.title} />
-			<span className="text-eyebrow block">BEAUTY CODE · ინფორმაცია</span>
-			<h1>{policy.title}</h1>
+			<PageIntro eyebrow="Beauty Code · ინფორმაცია" title={policy.title} />
 			<div className="reading-content">
 				{policy.paragraphs.map((p) =>
 					p.heading ? (

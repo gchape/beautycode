@@ -4,18 +4,15 @@ import { useCategories } from "../catalog/category-context.tsx";
 import { SocialIcon } from "../social-icon.tsx";
 
 const footerLink =
-	"flex min-h-11 items-center py-2 text-sm wrap-anywhere hover:underline underline-offset-4";
+	"flex min-h-11 items-center py-2 text-sm wrap-anywhere text-muted-foreground hover:text-brand";
 
 export function SiteFooter() {
 	const categories = useCategories();
 	return (
-		<footer className="border-t border-border bg-[#f8f3f4] pt-12">
-			<div className="site-container grid grid-cols-[1.2fr_0.9fr_0.9fr_1.3fr] gap-8 [&_h2]:mb-5 [&_h2]:text-sm [&_p]:mt-4 [&_p]:text-sm [&_p]:leading-relaxed [&_p]:text-muted-foreground max-[1100px]:grid-cols-2 max-[560px]:gap-x-4 max-[560px]:gap-y-8 max-[560px]:[&>div:first-child]:col-span-full max-[560px]:[&>div:last-child]:col-span-full">
+		<footer className="border-t border-border bg-surface-sunken pt-12">
+			<div className="site-container grid grid-cols-[1.2fr_0.9fr_0.9fr_1.3fr] gap-8 [&_h2]:mb-4 [&_h2]:text-sm [&_h2]:font-bold [&_h2]:text-foreground [&_p]:mt-4 [&_p]:text-sm [&_p]:leading-relaxed [&_p]:text-muted-foreground max-[1100px]:grid-cols-2 max-[560px]:gap-x-4 max-[560px]:gap-y-8 max-[560px]:[&>div:first-child]:col-span-full max-[560px]:[&>div:last-child]:col-span-full">
 				<div>
-					<Link
-						to="/"
-						className="font-semibold text-subheading tracking-[0.13em]"
-					>
+					<Link to="/" className="text-subheading font-bold tracking-[0.13em]">
 						BEAUTY CODE
 					</Link>
 					<p>
@@ -24,7 +21,7 @@ export function SiteFooter() {
 						შენი კოდი.
 					</p>
 					<nav
-						className="mt-5 flex flex-wrap gap-2.5 [&_a]:inline-flex [&_a]:size-11 [&_a]:items-center [&_a]:justify-center [&_a]:rounded-full [&_a]:border [&_a]:border-border [&_a:hover]:border-primary [&_a:hover]:bg-secondary"
+						className="mt-5 flex flex-wrap gap-2.5 [&_a]:inline-flex [&_a]:size-11 [&_a]:items-center [&_a]:justify-center [&_a]:rounded-full [&_a]:border [&_a]:border-border [&_a:hover]:border-brand-muted [&_a:hover]:bg-background"
 						aria-label="სოციალური ქსელები"
 					>
 						{site.socials.map(({ name, href }) => (

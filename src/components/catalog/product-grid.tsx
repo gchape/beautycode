@@ -1,10 +1,11 @@
 import { PackageOpen } from "lucide-react";
+import { memo } from "react";
 import { coverImage, type PublicProduct } from "../../data/catalog.ts";
 import { ChatButton } from "../contact/chat-button.tsx";
 import { Card } from "../ui/card.tsx";
 import { ProductCard } from "./product-card.tsx";
 
-export function ProductGrid({
+export const ProductGrid = memo(function ProductGrid({
 	products,
 	prioritizeFirstImage = true,
 }: {
@@ -24,7 +25,7 @@ export function ProductGrid({
 		? products.findIndex((product) => coverImage(product))
 		: -1;
 	return (
-		<div className="product-grid grid grid-cols-3 gap-6 max-[560px]:gap-3">
+		<div className="product-grid grid grid-cols-3 gap-x-6 gap-y-10 max-[560px]:gap-x-3 max-[560px]:gap-y-7">
 			{products.map((product, index) => (
 				<ProductCard
 					key={product.id}
@@ -34,4 +35,4 @@ export function ProductGrid({
 			))}
 		</div>
 	);
-}
+});

@@ -6,6 +6,7 @@ import {
 	getProducts,
 	getProductsByCategory,
 } from "../server/catalog.ts";
+import { getReviews } from "../server/reviews.ts";
 
 // Share in-flight reads and intent preloads across route loaders. Admin saves
 // invalidate this prefix so edits do not wait for the freshness window.
@@ -44,3 +45,11 @@ export const productQuery = (slug: string) =>
 		queryKey: [...catalogQueryKey, "product", slug],
 		queryFn: ({ signal }) => getProduct({ data: { slug }, signal }),
 	});
+
+/** Facebook reviews change slowly; the server caches them for hours too. */
+export const reviewsQuery = queryOptions({
+	queryKey: ["reviews"],
+	queryFn: ({ signal }) => getReviews({ signal }),
+	staleTime: 60 * 60 * 1000,
+	retry: false,
+});

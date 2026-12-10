@@ -150,6 +150,23 @@ test("foreign-key violations are rejected before replacing catalog data", async 
 	);
 });
 
+test("a legacy version 3 catalog cannot pass startup or restore as current", async (t) => {
+	const dir = await fixture(t);
+	const path = join(dir, "legacy.db");
+	const db = openCatalog(path);
+	try {
+		db.exec(
+			"ALTER TABLE products ADD COLUMN sku TEXT; ALTER TABLE categories ADD COLUMN is_active INTEGER DEFAULT 1; PRAGMA user_version=3",
+		);
+		assert.throws(() => migrateDatabase(db), /migration history/);
+	} finally {
+		db.close();
+	}
+	const target = join(dir, "restored.db");
+	await assert.rejects(restoreSnapshot(path, target), /migration history/);
+	await assert.rejects(stat(target), { code: "ENOENT" });
+});
+
 test("development creates unique local snapshots without latest copies or AWS", async (t) => {
 	const dir = await fixture(t);
 	const env = { ...process.env };
@@ -203,7 +220,7 @@ test("startup migrations do not reseed or overwrite edited catalog data", () => 
 	const db = openCatalog(":memory:");
 	try {
 		db.exec(
-			"UPDATE products SET name='Edited', status='draft' WHERE id=1; UPDATE categories SET name='Renamed', is_active=0",
+			"UPDATE products SET name='Edited', status='draft' WHERE id=1; UPDATE categories SET name='Renamed'",
 		);
 		migrateDatabase(db);
 		assert.equal(
@@ -212,8 +229,9 @@ test("startup migrations do not reseed or overwrite edited catalog data", () => 
 		);
 		assert.equal(db.prepare("SELECT count(*) AS n FROM products").get().n, 6);
 		assert.equal(
-			db.prepare("SELECT count(*) AS n FROM categories WHERE is_active=0").get()
-				.n,
+			db
+				.prepare("SELECT count(*) AS n FROM categories WHERE name='Renamed'")
+				.get().n,
 			4,
 		);
 	} finally {

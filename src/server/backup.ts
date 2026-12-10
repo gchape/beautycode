@@ -3,7 +3,7 @@ import { mkdir, open, rm } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { backup, DatabaseSync } from "node:sqlite";
 import { databasePath, isDevelopment } from "./config.ts";
-import { latestSchemaVersion } from "./migrations.ts";
+import { catalogSchemaVersion, latestSchemaVersion } from "./migrations.ts";
 
 async function reserveFile(path: string) {
 	await mkdir(dirname(path), { recursive: true });
@@ -38,10 +38,7 @@ export async function createBackup(db: DatabaseSync) {
 }
 
 function validateSnapshot(db: DatabaseSync) {
-	if (
-		db.prepare("PRAGMA user_version").get()?.user_version !==
-		latestSchemaVersion
-	)
+	if (catalogSchemaVersion(db) !== latestSchemaVersion)
 		throw new Error("Backup schema version does not match this application");
 
 	if (db.prepare("PRAGMA integrity_check").get()?.integrity_check !== "ok")

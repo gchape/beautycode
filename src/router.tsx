@@ -12,6 +12,9 @@ export function getRouter() {
 		scrollRestoration: true,
 		defaultPreload: "intent",
 		defaultPreloadStaleTime: 0,
+		// Selectors returning equal-by-value objects keep their identity, so
+		// components subscribed to a slice re-render only when it changes.
+		defaultStructuralSharing: true,
 		defaultViewTransition: {
 			types: ({ pathChanged, fromLocation, toLocation }) =>
 				pathChanged &&

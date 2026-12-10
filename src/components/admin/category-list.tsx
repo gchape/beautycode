@@ -1,83 +1,96 @@
-import { Pencil } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import type { Category } from "../../data/catalog.ts";
+import { categoryEditKey } from "../../lib/admin/admin-search.ts";
 import { categoryIcons } from "../category-icons.ts";
-import { Badge } from "../ui/badge.tsx";
 import { Button } from "../ui/button.tsx";
-import { Card } from "../ui/card.tsx";
-import { AdminTable } from "./admin-table.tsx";
 
 export function CategoryList({
 	categories,
+	productCounts,
 	onEdit,
+	onCreate,
 }: {
 	categories: Category[];
-	onEdit?: (category: Category) => void;
+	productCounts: Map<string, number>;
+	onEdit: (category: Category) => void;
+	onCreate: () => void;
 }) {
-	if (!categories.length)
-		return (
-			<Card className="px-4 py-10 text-center text-sm text-muted-foreground shadow-none">
-				კატეგორიები ჯერ არ არის. დაამატეთ პირველი კატეგორია.
-			</Card>
-		);
 	return (
-		<AdminTable>
-			<table>
-				<caption className="sr-only">პროდუქტის კატეგორიები</caption>
-				<thead>
-					<tr>
-						<th scope="col">კატეგორია</th>
-						<th scope="col">რიგითობა</th>
-						<th scope="col">ხილვადობა</th>
-						{onEdit && <th scope="col">მოქმედება</th>}
-					</tr>
-				</thead>
-				<tbody>
-					{categories.map((category) => {
-						const Icon = categoryIcons[category.icon];
-						return (
-							<tr key={category.slug}>
-								<td className="lg:w-2/5">
-									<div className="flex min-w-0 items-center gap-3">
-										<span className="grid size-11 shrink-0 place-items-center rounded-xl bg-muted text-ring">
-											<Icon size={21} aria-hidden="true" />
-										</span>
-										<div className="min-w-0">
-											<span className="text-sm font-medium leading-relaxed">
-												{category.name}
-											</span>
-											<p className="mt-1 mb-0 text-caption text-muted-foreground">
-												{category.description}
-											</p>
-										</div>
-									</div>
-								</td>
-								<td className="tabular-nums">
-									<span className="lg:hidden">რიგი: </span>
-									{category.sort_order}
-								</td>
-								<td>
-									<Badge variant="secondary">
-										{category.is_active ? "აქტიური" : "დამალული"}
-									</Badge>
-								</td>
-								{onEdit && (
-									<td>
-										<Button
-											size="compact"
-											variant="outline"
+		<>
+			<div className="admin-section-head">
+				<div>
+					<h2 className="admin-title">კატეგორიები</h2>
+				</div>
+				<Button
+					size="compact"
+					className="px-4"
+					onClick={onCreate}
+					data-edit="new"
+				>
+					<Plus size={16} aria-hidden="true" />
+					ახალი კატეგორია
+				</Button>
+			</div>
+			{categories.length ? (
+				<div className="admin-list">
+					<div
+						className="admin-list-head admin-category-cols"
+						aria-hidden="true"
+					>
+						<span />
+						<span>კატეგორია</span>
+						<span>პროდუქტები</span>
+						<span>რიგი</span>
+						<span />
+					</div>
+					<ul className="m-0 list-none p-0">
+						{categories.map((category) => {
+							const Icon = categoryIcons[category.icon];
+							const count = productCounts.get(category.slug) ?? 0;
+							return (
+								<li
+									key={category.slug}
+									className="admin-row admin-category-cols"
+								>
+									<span className="admin-thumb text-brand">
+										<Icon size={20} aria-hidden="true" />
+									</span>
+									<span className="min-w-0">
+										<button
+											type="button"
+											className="admin-row-link"
+											data-edit={categoryEditKey(category.slug)}
 											onClick={() => onEdit(category)}
-											aria-label={`${category.name} — რედაქტირება`}
 										>
-											<Pencil size={15} aria-hidden="true" />
-											რედაქტირება
-										</Button>
-									</td>
-								)}
-							</tr>
-						);
-					})}
-				</tbody>
-			</table>
-		</AdminTable>
+											{category.name}
+										</button>
+										<span className="admin-row-sub line-clamp-1">
+											{category.description || "აღწერის გარეშე"}
+										</span>
+									</span>
+									<span className="admin-cell">{count} პროდუქტი</span>
+									<span className="admin-cell admin-cell-order tabular-nums">
+										<span className="lg:sr-only">რიგი </span>
+										{category.sort_order}
+									</span>
+									<ChevronRight
+										size={18}
+										className="admin-row-chevron"
+										aria-hidden="true"
+									/>
+								</li>
+							);
+						})}
+					</ul>
+				</div>
+			) : (
+				<div className="admin-empty">
+					<p className="m-0 font-semibold">კატეგორიები ჯერ არ არის</p>
+					<p className="m-0 text-sm text-muted-foreground">
+						პროდუქტის დასამატებლად ჯერ კატეგორია შექმენი.
+					</p>
+				</div>
+			)}
+		</>
 	);
 }
