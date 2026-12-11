@@ -10,7 +10,6 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AdminRouteImport } from './routes/admin'
 import { Route as DeliveryRouteImport } from './routes/delivery'
 import { Route as HealthzRouteImport } from './routes/healthz'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
@@ -21,20 +20,10 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as CategoriesSlugRouteImport } from './routes/categories.$slug'
 import { Route as ProductsIndexRouteImport } from './routes/products.index'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
-import { Route as AdminApiAuditRouteImport } from './routes/admin.api.audit'
-import { Route as AdminApiBackupRouteImport } from './routes/admin.api.backup'
-import { Route as AdminApiCategoriesRouteImport } from './routes/admin.api.categories'
-import { Route as AdminApiProductsRouteImport } from './routes/admin.api.products'
-import { Route as AdminApiUploadsRouteImport } from './routes/admin.api.uploads'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DeliveryRoute = DeliveryRouteImport.update({
@@ -87,35 +76,9 @@ const ProductsSlugRoute = ProductsSlugRouteImport.update({
   path: '/products/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminApiAuditRoute = AdminApiAuditRouteImport.update({
-  id: '/api/audit',
-  path: '/api/audit',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminApiBackupRoute = AdminApiBackupRouteImport.update({
-  id: '/api/backup',
-  path: '/api/backup',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminApiCategoriesRoute = AdminApiCategoriesRouteImport.update({
-  id: '/api/categories',
-  path: '/api/categories',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminApiProductsRoute = AdminApiProductsRouteImport.update({
-  id: '/api/products',
-  path: '/api/products',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminApiUploadsRoute = AdminApiUploadsRouteImport.update({
-  id: '/api/uploads',
-  path: '/api/uploads',
-  getParentRoute: () => AdminRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRouteWithChildren
   '/delivery': typeof DeliveryRoute
   '/healthz': typeof HealthzRoute
   '/llms.txt': typeof LlmsDottxtRoute
@@ -126,15 +89,9 @@ export interface FileRoutesByFullPath {
   '/categories/$slug': typeof CategoriesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/products/': typeof ProductsIndexRoute
-  '/admin/api/audit': typeof AdminApiAuditRoute
-  '/admin/api/backup': typeof AdminApiBackupRoute
-  '/admin/api/categories': typeof AdminApiCategoriesRoute
-  '/admin/api/products': typeof AdminApiProductsRoute
-  '/admin/api/uploads': typeof AdminApiUploadsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRouteWithChildren
   '/delivery': typeof DeliveryRoute
   '/healthz': typeof HealthzRoute
   '/llms.txt': typeof LlmsDottxtRoute
@@ -145,16 +102,10 @@ export interface FileRoutesByTo {
   '/categories/$slug': typeof CategoriesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/products': typeof ProductsIndexRoute
-  '/admin/api/audit': typeof AdminApiAuditRoute
-  '/admin/api/backup': typeof AdminApiBackupRoute
-  '/admin/api/categories': typeof AdminApiCategoriesRoute
-  '/admin/api/products': typeof AdminApiProductsRoute
-  '/admin/api/uploads': typeof AdminApiUploadsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/admin': typeof AdminRouteWithChildren
   '/delivery': typeof DeliveryRoute
   '/healthz': typeof HealthzRoute
   '/llms.txt': typeof LlmsDottxtRoute
@@ -165,17 +116,11 @@ export interface FileRoutesById {
   '/categories/$slug': typeof CategoriesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/products/': typeof ProductsIndexRoute
-  '/admin/api/audit': typeof AdminApiAuditRoute
-  '/admin/api/backup': typeof AdminApiBackupRoute
-  '/admin/api/categories': typeof AdminApiCategoriesRoute
-  '/admin/api/products': typeof AdminApiProductsRoute
-  '/admin/api/uploads': typeof AdminApiUploadsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/admin'
     | '/delivery'
     | '/healthz'
     | '/llms.txt'
@@ -186,15 +131,9 @@ export interface FileRouteTypes {
     | '/categories/$slug'
     | '/products/$slug'
     | '/products/'
-    | '/admin/api/audit'
-    | '/admin/api/backup'
-    | '/admin/api/categories'
-    | '/admin/api/products'
-    | '/admin/api/uploads'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/admin'
     | '/delivery'
     | '/healthz'
     | '/llms.txt'
@@ -205,15 +144,9 @@ export interface FileRouteTypes {
     | '/categories/$slug'
     | '/products/$slug'
     | '/products'
-    | '/admin/api/audit'
-    | '/admin/api/backup'
-    | '/admin/api/categories'
-    | '/admin/api/products'
-    | '/admin/api/uploads'
   id:
     | '__root__'
     | '/'
-    | '/admin'
     | '/delivery'
     | '/healthz'
     | '/llms.txt'
@@ -224,16 +157,10 @@ export interface FileRouteTypes {
     | '/categories/$slug'
     | '/products/$slug'
     | '/products/'
-    | '/admin/api/audit'
-    | '/admin/api/backup'
-    | '/admin/api/categories'
-    | '/admin/api/products'
-    | '/admin/api/uploads'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AdminRoute: typeof AdminRouteWithChildren
   DeliveryRoute: typeof DeliveryRoute
   HealthzRoute: typeof HealthzRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
@@ -253,13 +180,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/delivery': {
@@ -332,65 +252,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/api/audit': {
-      id: '/admin/api/audit'
-      path: '/api/audit'
-      fullPath: '/admin/api/audit'
-      preLoaderRoute: typeof AdminApiAuditRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/api/backup': {
-      id: '/admin/api/backup'
-      path: '/api/backup'
-      fullPath: '/admin/api/backup'
-      preLoaderRoute: typeof AdminApiBackupRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/api/categories': {
-      id: '/admin/api/categories'
-      path: '/api/categories'
-      fullPath: '/admin/api/categories'
-      preLoaderRoute: typeof AdminApiCategoriesRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/api/products': {
-      id: '/admin/api/products'
-      path: '/api/products'
-      fullPath: '/admin/api/products'
-      preLoaderRoute: typeof AdminApiProductsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/api/uploads': {
-      id: '/admin/api/uploads'
-      path: '/api/uploads'
-      fullPath: '/admin/api/uploads'
-      preLoaderRoute: typeof AdminApiUploadsRouteImport
-      parentRoute: typeof AdminRoute
-    }
   }
 }
 
-interface AdminRouteChildren {
-  AdminApiAuditRoute: typeof AdminApiAuditRoute
-  AdminApiBackupRoute: typeof AdminApiBackupRoute
-  AdminApiCategoriesRoute: typeof AdminApiCategoriesRoute
-  AdminApiProductsRoute: typeof AdminApiProductsRoute
-  AdminApiUploadsRoute: typeof AdminApiUploadsRoute
-}
-
-const AdminRouteChildren: AdminRouteChildren = {
-  AdminApiAuditRoute: AdminApiAuditRoute,
-  AdminApiBackupRoute: AdminApiBackupRoute,
-  AdminApiCategoriesRoute: AdminApiCategoriesRoute,
-  AdminApiProductsRoute: AdminApiProductsRoute,
-  AdminApiUploadsRoute: AdminApiUploadsRoute,
-}
-
-const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AdminRoute: AdminRouteWithChildren,
   DeliveryRoute: DeliveryRoute,
   HealthzRoute: HealthzRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,

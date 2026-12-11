@@ -1,9 +1,5 @@
 import type { DatabaseSync, SQLInputValue } from "node:sqlite";
-import type {
-	AdminProduct,
-	ProductImage,
-	PublicProduct,
-} from "../data/catalog.ts";
+import type { ProductImage, PublicProduct } from "../data/catalog.ts";
 
 const prefixed = (columns: string) =>
 	columns
@@ -14,11 +10,9 @@ const prefixed = (columns: string) =>
 const publicColumns = prefixed(
 	"id slug name brand category_slug description price_minor sale_price_minor stock_status meta_description features_json created_at updated_at",
 );
-const adminColumns = `${publicColumns}, ${prefixed("status")}`;
-
 type Row = Record<string, unknown>;
 
-function hydrate<T>(db: DatabaseSync, rows: Row[]): T[] {
+function hydrateProducts(db: DatabaseSync, rows: Row[]): PublicProduct[] {
 	if (!rows.length) return [];
 	const ids = rows.map((row) => row.id as number);
 	const images = db
@@ -34,7 +28,7 @@ function hydrate<T>(db: DatabaseSync, rows: Row[]): T[] {
 		images: (byProduct.get(row.id as number) ?? []).map(
 			({ url, alt }) => ({ url, alt }) as ProductImage,
 		),
-	})) as T[];
+	})) as PublicProduct[];
 }
 
 interface PublicProductQuery {
@@ -89,10 +83,7 @@ export function queryPublicProducts(
 	db: DatabaseSync,
 	options: PublicProductQuery = {},
 ) {
-	return hydrate<PublicProduct>(
-		db,
-		publicProductRows(db, publicColumns, options),
-	);
+	return hydrateProducts(db, publicProductRows(db, publicColumns, options));
 }
 
 export function querySitemapProducts(db: DatabaseSync) {
@@ -105,21 +96,3 @@ export function querySitemapProducts(db: DatabaseSync) {
 export function queryProduct(db: DatabaseSync, slug: string) {
 	return queryPublicProducts(db, { slug, limit: 1 })[0] ?? null;
 }
-
-function queryAdmin(
-	db: DatabaseSync,
-	where = "",
-	...params: SQLInputValue[]
-): AdminProduct[] {
-	const rows = db
-		.prepare(
-			`SELECT ${adminColumns} FROM products p ${where} ORDER BY p.id DESC`,
-		)
-		.all(...params);
-	return hydrate<AdminProduct>(db, rows);
-}
-
-export const queryAdminProducts = (db: DatabaseSync) => queryAdmin(db);
-
-export const getAdminProduct = (db: DatabaseSync, id: number) =>
-	queryAdmin(db, "WHERE p.id=?", id)[0];

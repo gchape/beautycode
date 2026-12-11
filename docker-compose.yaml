@@ -6,15 +6,19 @@ services:
         SITE_URL: https://${DOMAIN:?Set DOMAIN in .env}
         VITE_CRISP_WEBSITE_ID: ${VITE_CRISP_WEBSITE_ID:?Set VITE_CRISP_WEBSITE_ID in .env}
     restart: unless-stopped
-    env_file: .env
     environment:
       NODE_ENV: production
       HOST: 0.0.0.0
       PORT: "3000"
       SITE_URL: https://${DOMAIN:?Set DOMAIN in .env}
       DB_PATH: /data/beautycode.db
-      UPLOADS_DIR: /data/uploads
       MIGRATIONS_DIR: /app/migrations
+      AWS_REGION: ${AWS_REGION:?Set AWS_REGION in .env}
+      S3_BACKUPS_BUCKET: ${S3_BACKUPS_BUCKET:?Set S3_BACKUPS_BUCKET in .env}
+      FACEBOOK_PAGE_ID:
+      FACEBOOK_PAGE_ACCESS_TOKEN:
+      FACEBOOK_APP_SECRET:
+      FACEBOOK_GRAPH_URL:
     volumes:
       - ./data:/data
     expose:
@@ -45,7 +49,6 @@ services:
       - "443:443"
     volumes:
       - ./nginx.conf:/etc/nginx/templates/default.conf.template:ro
-      - ./secrets/htpasswd:/etc/nginx/htpasswd:ro
       - /etc/letsencrypt:/etc/letsencrypt:ro
       - /var/www/html:/var/www/html:ro
       - ./data/uploads:/srv/uploads:ro

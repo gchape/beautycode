@@ -8,9 +8,8 @@ import {
 } from "../server/catalog.ts";
 import { getReviews } from "../server/reviews.ts";
 
-// Share in-flight reads and intent preloads across route loaders. Admin saves
-// invalidate this prefix so edits do not wait for the freshness window.
-export const catalogQueryKey = ["catalog"] as const;
+// Share in-flight reads and intent preloads across route loaders.
+const catalogQueryKey = ["catalog"] as const;
 const defaults = { staleTime: 30_000, retry: false } as const;
 
 export const categoriesQuery = queryOptions({

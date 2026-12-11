@@ -20,9 +20,6 @@ const serverEnvironmentSchema = z.object({
 		.optional(),
 	AWS_REGION: optionalNonEmpty,
 	S3_BACKUPS_BUCKET: optionalNonEmpty,
-	CLOUDINARY_CLOUD_NAME: optionalNonEmpty,
-	CLOUDINARY_API_KEY: optionalNonEmpty,
-	CLOUDINARY_API_SECRET: optionalNonEmpty,
 	MIGRATIONS_DIR: optionalNonEmpty,
 	// Facebook page reviews (optional): a Page access token with
 	// pages_read_user_content. Without both, the reviews section is hidden.
@@ -41,9 +38,6 @@ const productionEnvironmentSchema = serverEnvironmentSchema
 		SITE_URL: true,
 		AWS_REGION: true,
 		S3_BACKUPS_BUCKET: true,
-		CLOUDINARY_CLOUD_NAME: true,
-		CLOUDINARY_API_KEY: true,
-		CLOUDINARY_API_SECRET: true,
 	})
 	.extend({ NODE_ENV: z.literal("production") });
 

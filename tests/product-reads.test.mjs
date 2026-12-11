@@ -1,11 +1,9 @@
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
-import { saveProduct } from "../src/server/admin/repository.ts";
 import { queryCategories } from "../src/server/categories.ts";
 import { migrateDatabase } from "../src/server/migrations.ts";
 import {
-	getAdminProduct,
 	queryProduct,
 	queryPublicProducts,
 	querySitemapProducts,
@@ -19,11 +17,9 @@ function database(t) {
 	return db;
 }
 
-test("public queries hide admin fields and drafts and filter in SQL", (t) => {
+test("public queries hide internal fields and drafts and filter in SQL", (t) => {
 	const db = database(t);
 	const product = queryPublicProducts(db)[0];
-	const admin = getAdminProduct(db, product.id);
-	assert.equal(Object.hasOwn(admin, "is_featured"), false);
 	assert.equal(
 		db
 			.prepare("SELECT 1 FROM pragma_table_info('products') WHERE name='sku'")
@@ -62,29 +58,9 @@ test("public queries hide admin fields and drafts and filter in SQL", (t) => {
 	);
 });
 
-test("failed image writes roll back product edits and audit entries", (t) => {
-	const db = database(t);
-	const before = getAdminProduct(db, 1);
-	const auditCount = db
-		.prepare("SELECT count(*) AS n FROM admin_audit_log")
-		.get().n;
-	db.exec(
-		"CREATE TRIGGER reject_image BEFORE INSERT ON product_images BEGIN SELECT RAISE(ABORT, 'image rejected'); END",
-	);
-	assert.throws(
-		() => saveProduct(db, { ...before, name: "Changed" }, "owner"),
-		/image rejected/,
-	);
-	assert.deepEqual(getAdminProduct(db, 1), before);
-	assert.equal(
-		db.prepare("SELECT count(*) AS n FROM admin_audit_log").get().n,
-		auditCount,
-	);
-});
-
 test("initial schema provides timestamps and galleries without derived columns", (t) => {
 	const db = database(t);
-	const product = getAdminProduct(db, 1);
+	const product = queryProduct(db, "ipl-epilator");
 	assert.equal(product.sale_price_minor, 14900);
 	assert.match(product.images[0].url, /^https:\/\/res\.cloudinary\.com\//);
 	assert.ok(product.created_at);

@@ -16,10 +16,8 @@ export function getRouter() {
 		// components subscribed to a slice re-render only when it changes.
 		defaultStructuralSharing: true,
 		defaultViewTransition: {
-			types: ({ pathChanged, fromLocation, toLocation }) =>
+			types: ({ pathChanged }) =>
 				pathChanged &&
-				!fromLocation?.pathname.startsWith("/admin") &&
-				!toLocation.pathname.startsWith("/admin") &&
 				!window.matchMedia("(prefers-reduced-motion: reduce)").matches
 					? ["storefront"]
 					: false,

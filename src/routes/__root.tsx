@@ -3,7 +3,6 @@ import {
 	createRootRouteWithContext,
 	HeadContent,
 	Scripts,
-	useRouterState,
 } from "@tanstack/react-router";
 import { CategoryProvider } from "../components/catalog/category-context.tsx";
 import { ErrorPage, NotFoundPage } from "../components/status-page.tsx";
@@ -50,21 +49,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootDocument({ children }: { children: React.ReactNode }) {
 	const categories = Route.useLoaderData() ?? [];
-	// The admin is a back office: no shop header, footer, chat or analytics.
-	const admin = useRouterState({
-		select: (state) => /^\/admin(\/|$)/.test(state.location.pathname),
-	});
 	return (
 		<html lang="ka">
 			<head>
 				<HeadContent />
-				{admin ? null : (
-					<script
-						src="https://analytics.ahrefs.com/analytics.js"
-						data-key="oNtEiR9nW9i/cN0SoaR8gA"
-						async
-					/>
-				)}
+				<script
+					src="https://analytics.ahrefs.com/analytics.js"
+					data-key="oNtEiR9nW9i/cN0SoaR8gA"
+					async
+				/>
 			</head>
 			<body>
 				<a
@@ -73,13 +66,9 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				>
 					მთავარ შინაარსზე გადასვლა
 				</a>
-				{admin ? (
-					children
-				) : (
-					<CategoryProvider categories={categories}>
-						<Storefront>{children}</Storefront>
-					</CategoryProvider>
-				)}
+				<CategoryProvider categories={categories}>
+					<Storefront>{children}</Storefront>
+				</CategoryProvider>
 				<Scripts />
 			</body>
 		</html>

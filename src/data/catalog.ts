@@ -1,4 +1,4 @@
-import type { CategoryIcon, ProductStatus, StockStatus } from "./labels.ts";
+import type { CategoryIcon, StockStatus } from "./labels.ts";
 
 export interface Category {
 	slug: string;
@@ -28,10 +28,6 @@ export interface PublicProduct {
 	images: ProductImage[];
 	created_at: string;
 	updated_at: string;
-}
-
-export interface AdminProduct extends PublicProduct {
-	status: ProductStatus;
 }
 
 type Priced = Pick<PublicProduct, "price_minor" | "sale_price_minor">;

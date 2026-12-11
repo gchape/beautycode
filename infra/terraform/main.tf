@@ -219,7 +219,7 @@ resource "aws_instance" "app" {
   user_data = <<-USERDATA
     #!/bin/bash
     set -euxo pipefail
-    dnf install -y docker git httpd-tools cronie
+    dnf install -y docker git cronie
     systemctl enable --now docker crond
     usermod -aG docker ec2-user
     if [ ! -f /swapfile ]; then

@@ -58,7 +58,7 @@ function soleWinner(scores: number[], lowerIsBetter = false) {
 
 /**
  * Turn feature lists into answers: which epilator wins on each priority, and
- * what they all share. Data-driven, so edits in the admin flow through.
+ * what they all share.
  */
 export function compareEpilators(
 	products: readonly PublicProduct[],

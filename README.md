@@ -1,6 +1,6 @@
 # Beauty Code
 
-Georgian product storefront and catalog admin built with React, TanStack Start, SQLite, and Tailwind CSS. Customers browse products and contact the shop through chat. There is no checkout or customer-account system.
+Georgian product storefront built with React, TanStack Start, SQLite, and Tailwind CSS. Customers browse products and contact the shop through chat. There is no checkout or customer-account system.
 
 - [Promotional media](#promotional-media)
 - [Local development](#local-development)
@@ -34,17 +34,14 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open <http://localhost:3000> or <http://localhost:3000/admin>. Development admin has no login prompt and allows product/category edits and local backups. Image uploads require Cloudinary credentials and create real remote assets, even in development. Keep the dev server on localhost and use a separate Cloudinary environment for development uploads.
+Open <http://localhost:3000> to browse the local catalog.
 
-| Behavior             | Development                   | Production with Docker Compose                                |
-| -------------------- | ----------------------------- | ------------------------------------------------------------- |
-| Admin authentication | No login; localhost only      | nginx Basic Auth                                              |
-| Database             | `data-dev/beautycode.db`      | Host `./data/beautycode.db`, mounted as `/data/beautycode.db` |
-| Admin writes         | Temporary local changes       | Authenticated, same-origin requests                           |
-| Image uploads        | Cloudinary                    | Cloudinary                                                    |
-| Backup               | Local `data-dev/backups/*.db` | Upload to S3; local snapshot removed after success            |
+| Behavior | Development                   | Production with Docker Compose                                |
+| -------- | ----------------------------- | ------------------------------------------------------------- |
+| Database | `data-dev/beautycode.db`      | Host `./data/beautycode.db`, mounted as `/data/beautycode.db` |
+| Backup   | Local `data-dev/backups/*.db` | Upload to S3; local snapshot removed after success            |
 
-Vite sets `NODE_ENV=development`. Local catalog writes and backups need no AWS credentials. The default database and local backups are kept under the ignored `data-dev/` directory; set `DB_PATH` to override the database location. New images are stored in Cloudinary. To discard development catalog changes, stop the dev server and run:
+Vite sets `NODE_ENV=development`. Local backups need no AWS credentials. The default database and local backups are kept under the ignored `data-dev/` directory; set `DB_PATH` to override the database location. To discard development catalog changes, stop the dev server and run:
 
 ```sh
 pnpm clean:dev
@@ -54,9 +51,9 @@ This removes `data-dev/`, including its database, backups, and any legacy local 
 
 ### Schema and reset
 
-[`migrations/0001_init.sql`](migrations/0001_init.sql) creates the complete schema and seeds six products and four categories with Cloudinary image URLs. For an existing database, update `product_images.url` directly or upload replacements in the admin editor. Migrations run when the database is first opened; applied migrations never run again. For future schema changes, add a numbered migration instead of editing an applied one.
+[`migrations/0001_init.sql`](migrations/0001_init.sql) creates the complete schema and seeds six products and four categories with Cloudinary image URLs. Existing databases keep their saved image URLs when the seed SQL changes. Migrations run when the database is first opened; applied migrations never run again. For future schema changes, add a numbered migration instead of editing an applied one.
 
-This repository now uses a **fresh schema-version-1 baseline**. Databases and snapshots from the previous three-migration history must not be reused. To reset the disposable development catalog, stop the dev server and remove all development data:
+The database uses the consolidated schema baseline with numbered migrations. Databases and snapshots from before consolidation use a different schema history. To reset the disposable development catalog, stop the dev server and remove all development data:
 
 ```sh
 pnpm clean:dev
@@ -104,35 +101,28 @@ Tests use temporary or in-memory databases. Builds may emit upstream `use client
 ```mermaid
 flowchart TD
     Routes["TanStack Start routes"] --> Public["Storefront queries"]
-    Routes --> Admin["Admin API: authentication and validation"]
     Public --> Reads["Public product and category reads"]
-    Admin --> Writes["Transactional writes and audit log"]
-    Reads --> DB[("SQLite: catalog, images, audit, search")]
-    Writes --> DB
-    Admin --> Uploads["Validated image uploads to Cloudinary"]
-    Admin --> Snapshot["SQLite snapshot service"]
+    Reads --> DB[("SQLite: catalog, image references, and search")]
+    DB --> Snapshot["SQLite backup CLI"]
     Snapshot --> BackupBucket[("S3 backups")]
 ```
 
-Public catalog and sitemap queries include published products across all categories. Draft and archived products stay in admin. Preorder products remain visible, and out-of-stock products appear with the order button disabled.
+Catalog and sitemap queries include published products across all categories. Preorder products remain visible, and out-of-stock products appear with the order button disabled.
 
-Product saves validate input, update product fields and gallery references, and record an audit entry in one transaction. Search triggers keep SQLite FTS synchronized. Existing product slugs remain stable when names change.
+SQLite triggers keep full-text search synchronized with catalog changes.
 
-| Location                            | Responsibility                                                            |
-| ----------------------------------- | ------------------------------------------------------------------------- |
-| `src/routes/`                       | Pages, loaders, and HTTP endpoints                                        |
-| `src/components/admin/`             | Admin overview, filters, tables, and editors                              |
-| `src/components/ui/`                | Shared Tailwind-styled primitives, including Radix dropdowns              |
-| `src/lib/admin/`                    | Browser API calls, original-file uploads, form conversion, validation     |
-| `src/server/admin/`                 | Authentication, error responses, persistence, and audit                   |
-| `src/server/`                       | Database reads, migrations, snapshots, Cloudinary uploads, and S3 backups |
-| `src/styles.css`                    | Theme tokens, base styles, and reduced-motion defaults                    |
-| `migrations/`                       | Versioned SQL schema and initial catalog                                  |
-| `scripts/`                          | SQLite backup and restore CLI; `backup.sh` and `deploy.sh` for the host   |
-| `infra/terraform/`                  | VPC, EC2 host, instance role, Elastic IP, and S3 backups bucket           |
-| `docker-compose.yaml`, `Dockerfile` | Production containers and app build                                       |
-| `nginx.conf`                        | TLS, proxying, admin authentication, and `/uploads/`                      |
-| `tests/`                            | Catalog, authorization, backup, search, and SEO checks                    |
+| Location                            | Responsibility                                                          |
+| ----------------------------------- | ----------------------------------------------------------------------- |
+| `src/routes/`                       | Pages, loaders, and HTTP endpoints                                      |
+| `src/components/ui/`                | Shared Tailwind-styled primitives, including Radix dropdowns            |
+| `src/server/`                       | Database reads, migrations, snapshots, and S3 backups                   |
+| `src/styles.css`                    | Theme tokens, base styles, and reduced-motion defaults                  |
+| `migrations/`                       | Versioned SQL schema and initial catalog                                |
+| `scripts/`                          | SQLite backup and restore CLI; `backup.sh` and `deploy.sh` for the host |
+| `infra/terraform/`                  | VPC, EC2 host, instance role, Elastic IP, and S3 backups bucket         |
+| `docker-compose.yaml`, `Dockerfile` | Production containers and app build                                     |
+| `nginx.conf`                        | TLS, proxying, and local image delivery                                 |
+| `tests/`                            | Catalog, backup, search, and SEO checks                                 |
 
 Component styling lives in Tailwind classes. Edit route files rather than generated `src/routeTree.gen.ts`.
 
@@ -148,20 +138,19 @@ Chat buttons show a connecting state and prevent duplicate product messages whil
 
 Noto Sans Georgian is self-hosted through `@fontsource-variable/noto-sans-georgian`. `src/styles.css` declares Georgian, Latin, and extended Latin subsets (including the lari sign, `₾`) with `font-display: swap`. `src/routes/__root.tsx` preloads the same three WOFF2 files so font discovery does not wait for CSS. Keep the preload URLs aligned with the font-face declarations.
 
-Catalog loaders share TanStack Query keys with a 30-second freshness window. This deduplicates category reads between the root and category routes and reuses intent preloads. Category metadata and products load in parallel. Admin saves invalidate both admin and public catalog queries before the editor closes. Admin queries also consume cancellation signals.
+Catalog loaders share TanStack Query keys with a 30-second freshness window. This deduplicates category reads between the root and category routes and reuses intent preloads. Category metadata and products load in parallel.
 
-React 19 `Activity` boundaries preserve editor drafts and filters between admin tabs while cleaning up hidden effects. Admin search uses `useDeferredValue` and a memoized product table to keep typing responsive. Catalog navigation uses async transitions for visible loading feedback. Shared editor headers and sections keep form layout consistent. The Crisp SDK is imported when chat loading starts; featured images below the homepage hero stay lazy.
+Catalog filters use URL search parameters, and text searches run against SQLite FTS. The Crisp SDK is imported when chat loading starts; featured images below the homepage hero stay lazy.
 
 Measure page performance against a production build using `pnpm build` followed by `pnpm preview`, rather than the Vite development server. Development serves unoptimized CSS and additional tooling; its transfer sizes and request timings do not represent production. When previewing outside Docker, set `MIGRATIONS_DIR` to the absolute path of the checkout's `migrations` directory.
 
 ## Production deployment
 
-The deployment uses one EC2 host and one app process. SQLite and legacy uploads live on the host disk, outside the containers. New product images are stored and delivered by Cloudinary. Recreating containers preserves the local data; replacing the EC2 instance requires database recovery. The app is a single-host deployment without a load balancer or automatic failover; Cloudinary handles image delivery separately.
+The deployment uses one EC2 host and one app process. SQLite and legacy uploads live on the host disk, outside the containers. Cloudinary serves remote product images. Recreating containers preserves the local data; replacing the EC2 instance requires database recovery. The app is a single-host deployment without a load balancer or automatic failover; Cloudinary handles image delivery separately.
 
 ```mermaid
 flowchart LR
     Customer["Customer browser"] -->|"HTTPS: domain A record points to Elastic IP"| Proxy
-    Owner["Admin browser"] -->|"HTTPS + Basic Auth"| Proxy
     subgraph Host["EC2: Amazon Linux 2023 / t3.small"]
         Proxy["nginx: public ports 80 and 443"] -->|"Private Compose network: app:3000"| App["Node 26 / TanStack Start"]
         Proxy -->|"/uploads/ read-only"| Disk
@@ -170,13 +159,12 @@ flowchart LR
         Cron["Daily backup script"] --> Disk
     end
     Cron -->|"DB snapshots and legacy image sync"| Backups[("Private S3 backups bucket")]
-    App -->|"Image uploads"| Cloudinary["Cloudinary storage and delivery"]
-    Customer -->|"Optimized images"| Cloudinary
-    App -->|"Admin backup button"| Backups
+    Customer -->|"Optimized images"| Cloudinary["Cloudinary delivery"]
+    App -->|"Backup CLI"| Backups
     Operator["Operator / Session Manager"] -.-> Host
 ```
 
-nginx serves the website through the app and legacy `/uploads/` files from disk. Cloudinary serves new product images. The app's port 3000 is not published on the host. nginx sets the trusted admin identity header only after authentication; do not expose the app directly.
+nginx serves the website through the app and legacy `/uploads/` files from disk. Cloudinary serves remote product images. The app's port 3000 is not published on the host.
 
 ### 1. Prepare AWS and DNS inputs
 
@@ -200,7 +188,7 @@ terraform output -raw instance_id
 terraform output -raw backups_bucket
 ```
 
-Terraform provisions its own public VPC, subnet, internet gateway, route, security group, EC2 host, Elastic IP, Session Manager role, and encrypted/versioned S3 backup bucket. EC2 user data installs Docker, Git, `htpasswd`, cron, and swap; the Amazon Linux 2023 AMI supplies AWS CLI v2. Terraform does not deploy application code or create DNS records because DNS may be hosted outside AWS. Record the three output values: add a DNS A record for `public_ip`, use `instance_id` to connect with Session Manager, and set `.env`'s `S3_BACKUPS_BUCKET` to `backups_bucket`. Set `AWS_REGION` to `aws_region` from `terraform.tfvars`. `instance_type` defaults to `t3.small` and `root_volume_size` defaults to 30 GiB; both can be changed in `terraform.tfvars`. App deployment, TLS certificates, certificate renewal, and scheduled backups are configured in the following steps, not by Terraform.
+Terraform provisions its own public VPC, subnet, internet gateway, route, security group, EC2 host, Elastic IP, Session Manager role, and encrypted/versioned S3 backup bucket. EC2 user data installs Docker, Git, cron, and swap; the Amazon Linux 2023 AMI supplies AWS CLI v2. Terraform does not deploy application code or create DNS records because DNS may be hosted outside AWS. Record the three output values: add a DNS A record for `public_ip`, use `instance_id` to connect with Session Manager, and set `.env`'s `S3_BACKUPS_BUCKET` to `backups_bucket`. Set `AWS_REGION` to `aws_region` from `terraform.tfvars`. `instance_type` defaults to `t3.small` and `root_volume_size` defaults to 30 GiB; both can be changed in `terraform.tfvars`. App deployment, TLS certificates, certificate renewal, and scheduled backups are configured in the following steps, not by Terraform.
 
 The bucket name includes the AWS account and region to avoid the old fixed global name. Terraform uses local state at `infra/terraform/terraform.tfstate`; back it up securely and keep it private so later plans can track the resources it created. Do not delete the state or run `terraform destroy` against a live site. This configuration creates replacement infrastructure and does not adopt or migrate resources from an existing CloudFormation stack. If a CloudFormation stack already exists, do not apply this configuration until you have planned the migration and data recovery; applying it as-is can create duplicate infrastructure, and the new bucket will not contain old backups. Only ports 80 and 443 are open inbound; administer through Session Manager. IMDSv2 is required.
 
@@ -213,7 +201,7 @@ sudo cloud-init status --wait
 sudo systemctl status docker crond
 ```
 
-Terraform's user data installs Docker, Git, `htpasswd`, cron, and swap. The Amazon Linux 2023 AMI includes AWS CLI v2. Install the [Docker Compose CLI plugin](https://docs.docker.com/compose/install/linux/) for all users so `sudo docker compose` works. Install Certbot using a method appropriate for the host; the [Certbot Python virtual-environment instructions](https://certbot.eff.org/instructions?os=pip&ws=nginx) are one option. This deployment uses `certonly`, not Certbot's automatic nginx configuration, because nginx runs inside Docker.
+Terraform's user data installs Docker, Git, cron, and swap. The Amazon Linux 2023 AMI includes AWS CLI v2. Install the [Docker Compose CLI plugin](https://docs.docker.com/compose/install/linux/) for all users so `sudo docker compose` works. Install Certbot using a method appropriate for the host; the [Certbot Python virtual-environment instructions](https://certbot.eff.org/instructions?os=pip&ws=nginx) are one option. This deployment uses `certonly`, not Certbot's automatic nginx configuration, because nginx runs inside Docker.
 
 Verify the tools and the swap file before continuing:
 
@@ -234,12 +222,11 @@ git clone <REPOSITORY_URL> /srv/beautycode
 cd /srv/beautycode
 git checkout <RELEASE_TAG_OR_COMMIT>
 chmod +x scripts/*.sh
-mkdir -p secrets data/uploads
-htpasswd -B -c secrets/htpasswd admin
+mkdir -p data/uploads
 sudo chown -R 1000:1000 data
 ```
 
-Replace the angle-bracket placeholders before running these commands. The app container runs as UID 1000, which must be able to write the host data directory. Create `data/uploads` for the legacy nginx mount and backup script; new uploads do not write there. Use `htpasswd -B secrets/htpasswd admin` to change the password later; omit `-c` so you do not recreate the password file.
+Replace the angle-bracket placeholders before running these commands. The app container runs as UID 1000, which must be able to write the host data directory. Create `data/uploads` for the nginx mount and legacy image backups.
 
 ### 4. Configure the application and DNS
 
@@ -250,7 +237,7 @@ cp .env.example .env
 chmod 600 .env
 ```
 
-Edit `.env` with your real `DOMAIN` and the Terraform outputs recorded in step 2. Replace the `S3_BACKUPS_BUCKET` placeholder with the recorded `backups_bucket` value. Set all three Cloudinary credentials described below before starting production. Preserve `.env` when updating releases.
+Edit `.env` with your real `DOMAIN` and the Terraform outputs recorded in step 2. Replace the `S3_BACKUPS_BUCKET` placeholder with the recorded `backups_bucket` value. Preserve `.env` when updating releases.
 
 | Variable                     | Example / source            | Purpose                                                |
 | ---------------------------- | --------------------------- | ------------------------------------------------------ |
@@ -258,9 +245,6 @@ Edit `.env` with your real `DOMAIN` and the Terraform outputs recorded in step 2
 | `AWS_REGION`                 | Terraform `aws_region`      | Same region as the infrastructure                      |
 | `S3_BACKUPS_BUCKET`          | Terraform `backups_bucket`  | Database snapshots and legacy image backups            |
 | `DB_PATH`                    | `/data/beautycode.db`       | SQLite file; set by Compose                            |
-| `CLOUDINARY_CLOUD_NAME`      | Cloudinary environment      | Image upload destination                               |
-| `CLOUDINARY_API_KEY`         | Cloudinary API credentials  | Server-side upload authentication                      |
-| `CLOUDINARY_API_SECRET`      | Cloudinary API credentials  | Server-only secret; never use a `VITE_` prefix         |
 | `MIGRATIONS_DIR`             | `/app/migrations` in Docker | SQL directory inside the container                     |
 | `FACEBOOK_PAGE_ID`           | Facebook page settings      | Optional; page whose reviews the home page shows       |
 | `FACEBOOK_PAGE_ACCESS_TOKEN` | Meta developer app          | Optional; long-lived Page token, server-only           |
@@ -272,9 +256,9 @@ Set `VITE_CRISP_WEBSITE_ID=58954312-2322-4477-a9b3-21af29c98ff1` in `.env` for t
 
 The one-second timer starts loading the SDK; it does not guarantee the launcher is visible within one second. Rendering depends on the visitor’s connection and Crisp initialization. It is a practical default for this chat-based ordering flow, not a proven universal optimum. Keep click-to-load immediate and compare live-site LCP, interaction responsiveness, chat-ready time, and completed orders before increasing the delay. [Crisp’s performance guidance](https://help.crisp.chat/en/article/how-is-crisp-optimised-to-not-slow-down-your-websites-loading-1wfqufw/) recommends measuring before deferring further; [Google’s third-party loading guidance](https://web.dev/articles/efficiently-load-third-party-javascript) explains asynchronous and deferred loading.
 
-The server parses environment variables with Zod on the first request and reports invalid values. Production requires `SITE_URL`, `AWS_REGION`, `S3_BACKUPS_BUCKET`, `DB_PATH`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`; Compose derives `SITE_URL` and the build's `VITE_SITE_URL` from `DOMAIN`. Compose overrides `MIGRATIONS_DIR` with `/app/migrations` inside the container. It also sets `NODE_ENV`, `HOST`, `PORT`, and `DB_PATH`. Compose still supplies `UPLOADS_DIR` for historical compatibility, but the application upload service no longer uses it. Changing `DOMAIN` updates nginx and the app's canonical origin on the next build and restart.
+The server validates its environment on the first request. Compose derives `SITE_URL` and the build's `VITE_SITE_URL` from `DOMAIN` and passes `AWS_REGION`, `S3_BACKUPS_BUCKET`, and any configured Facebook settings to the app. Compose sets `NODE_ENV`, `HOST`, `PORT`, `DB_PATH`, and `MIGRATIONS_DIR` in the container. Changing `DOMAIN` updates nginx and the app's canonical origin on the next build and restart.
 
-Use the instance role rather than adding AWS access keys to `.env`. Set the domain's A record to `terraform output -raw public_ip`. The browser origin must match the origin derived from `DOMAIN` for admin writes. Configure only DNS records for addresses this host actually serves; a stale AAAA record can send clients and certificate validation to another host.
+Use the instance role rather than adding AWS access keys to `.env`. Set the domain's A record to `terraform output -raw public_ip`. Configure only DNS records for addresses this host actually serves; a stale AAAA record can send clients and certificate validation to another host.
 
 ### 5. Issue the first certificate and start containers
 
@@ -309,12 +293,12 @@ sequenceDiagram
     DB-->>App: Ready
     App-->>Compose: Healthy
     Compose->>Nginx: Start HTTPS proxy
-    Nginx-->>Operator: Website and protected /admin available
+    Nginx-->>Operator: Storefront available over HTTPS
 ```
 
 The nginx container renders `nginx.conf` with `DOMAIN` on startup. `NGINX_ENVSUBST_FILTER` preserves nginx's own `$host` and `$request_uri` variables. The app health check exercises the database before nginx starts.
 
-Verify storefront browsing, `/admin` authentication, a product edit, and an image upload. Confirm the uploaded image loads from `https://res.cloudinary.com/...`. A successful health check does not validate uploads or backups, so also run `./scripts/backup.sh` once by hand.
+Verify that the storefront and product photos load over HTTPS. Run `./scripts/backup.sh` to verify that the host can write to the backup bucket.
 
 ### 6. Configure certificate renewal
 
@@ -388,7 +372,7 @@ flowchart LR
     Images[("data/uploads")] -->|"aws s3 sync, no delete"| S3Img[("uploads/")]
 ```
 
-Snapshots include schema, catalog, galleries, search data, and audit history. They do not contain image files, `.env`, admin passwords, or certificates. S3 lifecycle rules expire database snapshots (`backups/`) after 30 days and noncurrent versions after 30 noncurrent days. Legacy images under `uploads/` are never expired. Removing an image reference in admin does not delete the corresponding stored asset. Development snapshots remain local until manually removed.
+SQLite snapshots include the catalog, image references, search data, and any historical audit records stored in the database. Back up image files, `.env`, and certificates separately. S3 lifecycle rules expire database snapshots (`backups/`) after 30 days and noncurrent versions after 30 noncurrent days. Legacy images under `uploads/` are never expired. Development snapshots remain local until manually removed.
 
 To write only an explicit local database export without uploading it:
 
@@ -422,62 +406,14 @@ curl --fail https://beautycode.com.ge/healthz
 
 For a local export, replace the `s3:...` source with `/data/export.db`. Restore validates integrity, foreign keys, required tables, and schema version before touching the destination. It saves an existing database as `*.before-restore-*.db` before replacement. SQLite handles WAL files; do not manually copy or delete live database sidecars during recovery.
 
-For a lost or replacement host, repeat host setup, restore `.env` and admin credentials, obtain certificates, and build the app image. Restore the compatible snapshot and any legacy images into the data mount before starting the stack. Do a restore drill once in a while: restore the latest snapshot into an isolated `DB_PATH` and open it.
+For a lost or replacement host, repeat host setup, restore `.env`, obtain certificates, and build the app image. Restore the compatible snapshot and any legacy images into the data mount before starting the stack. Do a restore drill once in a while: restore the latest snapshot into an isolated `DB_PATH` and open it.
 
 ## Image storage and Cloudinary
 
-Admin uploads send the original file through the authenticated application endpoint
-to Cloudinary. The server enforces a 5 MB limit and validates PNG/JPEG/WebP/AVIF
-signatures. Cloudinary stores the original; product cards and galleries request
-responsive sizes with automatic format and quality. There is no browser canvas
-conversion or local file write.
-
-```mermaid
-sequenceDiagram
-    participant Admin
-    participant App
-    participant Cloudinary
-    participant Customer
-    Admin->>App: Upload original (authenticated)
-    App->>App: Validate size and file type
-    App->>Cloudinary: Upload using server credentials
-    Cloudinary-->>App: HTTPS delivery URL
-    App-->>Admin: Delivery URL
-    Admin->>App: Save product with URL
-    Customer->>Cloudinary: Request optimized image
-```
-
-Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`
-in the server environment. Docker Compose reads them from `.env`; recreate the
-app container after changing them. Never prefix credentials with `VITE_`.
-All three are required in production. In development, omit them entirely if you
-only need catalog editing; empty values are rejected by environment validation.
-When copying `.env.example`, fill in the credentials or comment out those lines.
-
-To explicitly load a configured `.env` for local development:
-
-```sh
-node --env-file=.env node_modules/vite/bin/vite.js --port 3000
-```
-
-The admin editor uploads, replaces, removes, and describes a single cover photo.
-Editing product details or the cover caption preserves existing gallery entries.
-Replacing or removing the photo replaces or clears the gallery. For console-uploaded assets, update
-`product_images.url` in SQL. Use original unsigned delivery URLs such as
-`https://res.cloudinary.com/<cloud>/image/upload/v<version>/<public-id>.webp`.
-PNG, JPEG, and AVIF originals work too; WebP is not required. Keep the version
-when replacing assets to avoid stale cached images.
-
-Uploads use unique IDs without a folder prefix. Cloudinary returns the asset
-version in its HTTPS delivery URL; saving the product persists that URL unchanged.
-The shared delivery helper preserves the version and generates responsive sizes
-with automatic format and quality for cards, galleries, and admin thumbnails;
-social previews request JPEG. Other HTTPS URLs remain unchanged. The homepage
-hero uses catalog images for up to two epilators. The first image loads eagerly
-with high fetch priority; the second loads lazily.
-
-Existing `/uploads/` files remain served by nginx for compatibility. Removing an
-image from a product removes its database reference, not the Cloudinary asset.
+Product images are loaded from the URLs in SQLite. For Cloudinary images, the
+storefront generates responsive URLs with automatic format and quality, preserves
+the asset version, and requests JPEG for social previews. For local image URLs,
+nginx serves existing files from `data/uploads/` at `/uploads/`.
 
 ## Troubleshooting
 
@@ -493,13 +429,9 @@ sudo docker compose exec -T nginx nginx -t
 | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/healthz` returns 503 or app is unhealthy        | App logs, `data/` ownership (UID 1000), migration directory, and database version                                                                  |
 | New baseline rejects the local database           | Stop the local app and reset the disposable old database; do not relabel its schema version                                                        |
-| nginx cannot start                                | Certificate paths, `DOMAIN`, `secrets/htpasswd`, and whether ports 80/443 are already occupied                                                     |
+| nginx cannot start                                | Certificate paths, `DOMAIN`, and whether ports 80/443 are already occupied                                                                         |
 | 502 after restarting the app                      | App health and logs; nginx resolves the Compose service name periodically                                                                          |
 | Session Manager cannot connect                    | Instance profile, SSM agent, subnet route, and outbound access to SSM endpoints                                                                    |
-| Admin write fails in development                  | Use `pnpm dev` on localhost so the request has a same-origin `Origin` header; dev writes require same-origin requests                              |
-| Production admin returns 403 on save              | Browser origin must match the HTTPS origin derived from `DOMAIN`; access through authenticated nginx                                               |
-| Upload fails with 413                             | nginx's 6 MB admin limit or the app's own size limit; resize the image                                                                             |
-| Upload unavailable or server rejects environment  | Configure all three Cloudinary variables; omit rather than leave blank in development                                                              |
 | Cloudinary image fails to load                    | Check the stored URL's cloud name, public ID, asset version, and delivery access; existing databases retain their saved URLs when seed SQL changes |
 | Legacy `/uploads/` image returns 403 or 404       | Check the file, nginx mount, and read permissions in `data/uploads/`                                                                               |
 | Backup fails                                      | S3 bucket/region, role credentials, `aws` on the host, and free disk space; failed uploads leave local snapshots                                   |
