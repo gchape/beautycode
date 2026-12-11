@@ -32,9 +32,7 @@ export function Breadcrumb({
 				</Crumb>
 				{children}
 				<BreadcrumbItem className="min-w-0">
-					<BreadcrumbPage className="line-clamp-1 text-foreground">
-						{title}
-					</BreadcrumbPage>
+					<BreadcrumbPage className="wrap-anywhere">{title}</BreadcrumbPage>
 				</BreadcrumbItem>
 			</BreadcrumbList>
 		</BreadcrumbRoot>

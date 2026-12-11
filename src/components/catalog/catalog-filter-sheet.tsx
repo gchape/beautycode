@@ -26,7 +26,7 @@ export function CatalogFilterSheet({ children }: { children: ReactNode }) {
 					<SlidersHorizontal size={16} aria-hidden="true" />
 					ფილტრები
 					{activeCount > 0 ? (
-						<span className="grid size-5 place-items-center rounded-full bg-primary text-[0.6875rem] text-primary-foreground tabular-nums">
+						<span className="inline-grid min-h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-caption leading-tight text-primary-foreground tabular-nums">
 							{activeCount}
 						</span>
 					) : null}
@@ -37,9 +37,7 @@ export function CatalogFilterSheet({ children }: { children: ReactNode }) {
 				className="max-h-[88dvh] gap-0 rounded-t-3xl border-0 p-0"
 			>
 				<div className="border-b border-border px-5 pt-5 pb-4 pr-16">
-					<SheetTitle className="m-0 text-subheading font-bold">
-						ფილტრები
-					</SheetTitle>
+					<SheetTitle className="m-0">ფილტრები</SheetTitle>
 					<SheetDescription className="mt-0.5 mb-0">
 						შედეგები მაშინვე განახლდება
 					</SheetDescription>

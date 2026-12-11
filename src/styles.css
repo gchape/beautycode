@@ -89,14 +89,16 @@
 	--radius: 0.75rem;
 	--space-section: clamp(3rem, 8vw, 6.5rem);
 
-	/* Shared fluid type scale: compact on phones, full size on wide screens. */
-	--type-caption: 0.8125rem;
-	--type-body: clamp(0.875rem, 0.825rem + 0.25vw, 1rem);
-	--type-display: clamp(1.75rem, 0.95rem + 3.6vw, 3.75rem);
-	--type-title: clamp(1.5rem, 1.05rem + 2vw, 2.625rem);
-	--type-section: clamp(1.25rem, 0.925rem + 1.5vw, 2.125rem);
-	--type-subheading: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);
+	--type-caption: 0.875rem;
+	--type-body: clamp(1rem, 0.975rem + 0.125vw, 1.0625rem);
+	--type-display: clamp(2rem, 1.4rem + 2.8vw, 3.75rem);
+	--type-title: clamp(1.75rem, 1.25rem + 2vw, 2.625rem);
+	--type-section: clamp(1.375rem, 1rem + 1.5vw, 2.125rem);
+	--type-subheading: clamp(1.125rem, 1.05rem + 0.375vw, 1.375rem);
 	--type-price: clamp(1.375rem, 1.175rem + 1vw, 1.875rem);
+	--type-leading-body: 1.65;
+	--type-leading-reading: 1.75;
+	--type-leading-heading: 1.3;
 
 	/* shadcn aliases */
 	--card: var(--background);
@@ -146,9 +148,9 @@
 	--text-caption: var(--type-caption);
 	--text-caption--line-height: 1.5;
 	--text-body: var(--type-body);
-	--text-body--line-height: 1.75;
+	--text-body--line-height: var(--type-leading-body);
 	--text-subheading: var(--type-subheading);
-	--text-subheading--line-height: 1.5;
+	--text-subheading--line-height: 1.4;
 	--text-price: var(--type-price);
 	--text-price--line-height: 1.4;
 	--font-sans: "Mersad", Arial, sans-serif;
@@ -182,9 +184,8 @@
 		color: var(--foreground);
 		font-family: var(--font-sans);
 		font-size: var(--type-body);
-		line-height: 1.65;
+		line-height: var(--type-leading-body);
 		overflow-wrap: anywhere;
-		text-rendering: optimizeLegibility;
 	}
 	::selection {
 		background: var(--rose-200);
@@ -240,18 +241,13 @@
 	h1,
 	h2 {
 		font-weight: 700;
-		letter-spacing: -0.01em;
 		text-wrap: balance;
-		line-height: 1.3;
+		line-height: var(--type-leading-heading);
 	}
 	h3 {
 		font-weight: 600;
 		text-wrap: balance;
 		line-height: 1.4;
-	}
-	p {
-		line-height: 1.75;
-		text-wrap: pretty;
 	}
 	h1 {
 		font-size: var(--type-title);
@@ -290,14 +286,13 @@
 
 @utility heading-display {
 	font-size: var(--type-display);
-	line-height: 1.22;
+	line-height: 1.25;
 	font-weight: 700;
-	letter-spacing: -0.015em;
 	text-wrap: balance;
 }
 @utility heading-title {
 	font-size: var(--type-title);
-	line-height: 1.3;
+	line-height: var(--type-leading-heading);
 	font-weight: 700;
 	text-wrap: balance;
 }
@@ -311,7 +306,6 @@
 	font-size: var(--type-caption);
 	line-height: 1.5;
 	font-weight: 600;
-	letter-spacing: 0.04em;
 	color: var(--brand);
 }
 @utility surface-image {
@@ -320,7 +314,7 @@
 }
 @utility text-reading {
 	font-size: var(--type-body);
-	line-height: 1.8;
+	line-height: var(--type-leading-reading);
 	max-width: 65ch;
 	color: var(--muted-foreground);
 	text-wrap: pretty;

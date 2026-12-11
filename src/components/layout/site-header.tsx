@@ -21,9 +21,9 @@ export function SiteHeader() {
 					width="68"
 					height="68"
 				/>
-				<span className="min-w-0 text-base font-bold tracking-[0.17em] max-[1100px]:text-sm max-[560px]:text-sm max-[560px]:tracking-[0.12em] max-[360px]:text-caption max-[360px]:tracking-[0.08em]">
+				<span className="min-w-0 text-caption font-bold tracking-[0.12em] sm:text-base">
 					BEAUTY CODE
-					<small className="mt-1.5 block text-caption font-normal tracking-normal leading-relaxed text-muted-foreground max-[360px]:text-xs">
+					<small className="mt-1 block text-caption font-normal tracking-normal text-muted-foreground">
 						სილამაზე შენებურად
 					</small>
 				</span>

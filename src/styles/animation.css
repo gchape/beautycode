@@ -278,3 +278,19 @@
 		animation: none !important;
 	}
 }
+
+@media (prefers-reduced-motion: no-preference) {
+	:root:active-view-transition-type(epilator-choice)::view-transition {
+		pointer-events: none;
+	}
+	::view-transition-group(.epilator-card) {
+		animation-duration: var(--duration-enter);
+		animation-timing-function: var(--ease-out);
+	}
+	::view-transition-old(.epilator-card) {
+		display: none;
+	}
+	::view-transition-new(.epilator-card) {
+		animation: none;
+	}
+}

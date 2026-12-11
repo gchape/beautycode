@@ -136,7 +136,7 @@ The mobile menu closes on browser Back before navigating away, and the header ca
 
 Chat buttons show a connecting state and prevent duplicate product messages while an opening request is pending. Chat still starts loading automatically after one second and loads immediately on an earlier click. Customer reviews and demo media should use approved real content; an analytics destination and order-completion integration are needed before reporting conversion data.
 
-Noto Sans Georgian is self-hosted through `@fontsource-variable/noto-sans-georgian`. `src/styles.css` declares Georgian, Latin, and extended Latin subsets (including the lari sign, `₾`) with `font-display: swap`. `src/routes/__root.tsx` preloads the same three WOFF2 files so font discovery does not wait for CSS. Keep the preload URLs aligned with the font-face declarations.
+The storefront uses self-hosted Mersad WOFF2 files with Georgian, Latin, and lari sign (`₾`) coverage. `src/styles.css` sets the type scale and loads regular (400), medium (500), semibold (600), and bold (700) with `font-display: swap`. Body copy uses regular weight, navigation and controls use medium or semibold, and major headings and current prices use bold.
 
 Catalog loaders share TanStack Query keys with a 30-second freshness window. This deduplicates category reads between the root and category routes and reuses intent preloads. Category metadata and products load in parallel.
 

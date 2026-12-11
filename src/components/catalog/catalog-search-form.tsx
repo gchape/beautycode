@@ -42,7 +42,7 @@ export function CatalogSearchForm() {
 					aria-hidden="true"
 				/>
 				<Input
-					className="h-11 min-w-0 flex-1 appearance-none border-0 bg-transparent px-1 py-0 shadow-none focus-visible:outline-none focus-visible:ring-0 sm:py-0"
+					className="min-w-0 flex-1 appearance-none border-0 bg-transparent px-1 py-2 text-base shadow-none focus-visible:outline-none focus-visible:ring-0"
 					id="search"
 					enterKeyHint="search"
 					type="search"
@@ -53,7 +53,7 @@ export function CatalogSearchForm() {
 					onChange={(event) => setQuery(event.target.value)}
 				/>
 				<Button
-					className="relative h-11 min-h-11 gap-2 px-6 py-0 text-sm whitespace-nowrap"
+					className="min-h-11 gap-2 px-3 py-2 sm:px-6"
 					type="submit"
 					disabled={pending}
 					aria-busy={pending}

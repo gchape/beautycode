@@ -49,7 +49,7 @@ function FilterSection({
 }) {
 	return (
 		<section className="flex flex-col gap-2.5">
-			<h3 className="m-0 text-sm font-bold">{title}</h3>
+			<h3 className="m-0 text-caption">{title}</h3>
 			{children}
 		</section>
 	);

@@ -1,6 +1,14 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Check, Sparkles } from "lucide-react";
-import { memo, useId, useMemo, useState } from "react";
+import { ArrowRight, Check } from "lucide-react";
+import {
+	addTransitionType,
+	memo,
+	startTransition,
+	useId,
+	useMemo,
+	useState,
+	ViewTransition,
+} from "react";
 import { coverImage, type PublicProduct } from "../../data/catalog.ts";
 import {
 	type Advantage,
@@ -13,33 +21,15 @@ import { ChatButton } from "../contact/chat-button.tsx";
 import { Button } from "../ui/button.tsx";
 import { SectionHeading } from "./section-heading.tsx";
 
-const noStrengths: readonly Advantage[] = [];
-const choosePriority =
-	"აირჩიე, რა გაინტერესებს, ან მოგვწერე და ერთად შევარჩევთ.";
-const chooserImageSizes = "auto, (max-width: 639px) 7.5rem, 12rem";
-
-/**
- * The shopper picks what matters most. The recommendation and its reason
- * come from the product data.
- */
+const chooserImageSizes = "auto, (max-width: 639px) 5rem, 6.5rem";
+const cardTransition = { "epilator-choice": "epilator-card", default: "none" };
 export function EpilatorComparison({
 	products,
 }: {
 	products: PublicProduct[];
 }) {
-	const { advantages, shared, strengthsByWinner } = useMemo(() => {
-		const comparison = compareEpilators(products);
-		return {
-			...comparison,
-			strengthsByWinner: Map.groupBy(
-				comparison.advantages,
-				({ winner }) => winner,
-			),
-		};
-	}, [products]);
-	const [priority, setPriority] = useState("");
+	const comparison = useMemo(() => compareEpilators(products), [products]);
 	if (products.length < 2) return null;
-	const picked = advantages.find(({ key }) => key === priority);
 
 	return (
 		<section
@@ -51,128 +41,120 @@ export function EpilatorComparison({
 				id="comparison-title"
 				eyebrow="შედარება"
 				title="რომელი ეპილატორი შეგეფერება?"
+				action={
+					<ChatButton variant="outline" size="compact" className="px-4">
+						მოგვწერე
+					</ChatButton>
+				}
 			/>
-			<div className="chooser">
-				<PriorityPicker
-					advantages={advantages}
-					value={picked?.key ?? ""}
-					onChange={setPriority}
-				/>
-				<Recommendation
-					products={products}
-					advantages={advantages}
-					active={picked}
-				/>
-				<ul className="chooser-cards">
-					{products.map((product, index) => (
-						<li key={product.id} className="flex min-w-0">
-							<ChooserCard
-								product={product}
-								strengths={strengthsByWinner.get(index) ?? noStrengths}
-								highlight={picked?.winner === index ? picked.key : undefined}
-							/>
-						</li>
-					))}
-				</ul>
-				{shared.length > 0 ? (
-					<div className="chooser-shared">
-						<span className="text-caption font-semibold text-muted-foreground">
-							{products.length === 2 ? "ორივეს აქვს" : "ყველას აქვს"}
-						</span>
-						<ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-							{shared.map((feature) => (
-								<li key={feature} className="chooser-shared-item">
-									<Check size={14} aria-hidden="true" />
-									{feature}
-								</li>
-							))}
-						</ul>
-					</div>
-				) : null}
-			</div>
+			<PriorityComparison
+				products={products}
+				advantages={comparison.advantages}
+			/>
+			{comparison.shared.length > 0 ? (
+				<div className="chooser-shared mt-5">
+					<span className="text-caption font-semibold text-muted-foreground">
+						{products.length === 2 ? "ორივეს აქვს" : "ყველას აქვს"}
+					</span>
+					<ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+						{comparison.shared.map((feature) => (
+							<li key={feature} className="chooser-shared-item">
+								<Check size={14} aria-hidden="true" />
+								{feature}
+							</li>
+						))}
+					</ul>
+				</div>
+			) : null}
 		</section>
 	);
 }
 
-/** Native radios styled as chips: arrow keys and labels work for free. */
-function PriorityPicker({
-	advantages,
-	value,
-	onChange,
-}: {
-	advantages: Advantage[];
-	value: string;
-	onChange: (value: string) => void;
-}) {
-	const name = useId();
-	const options = [
-		{ key: "", priority: "ჯერ არ ვიცი" },
-		...advantages.map(({ key, priority }) => ({ key, priority })),
-	];
-	return (
-		<fieldset className="m-0 min-w-0 border-0 p-0">
-			<legend className="mb-3 p-0 text-body font-semibold">
-				რა არის შენთვის მთავარი?
-			</legend>
-			<div className="flex flex-wrap gap-2">
-				{options.map((option) => (
-					<label key={option.key} className="choice-chip">
-						<input
-							type="radio"
-							name={name}
-							value={option.key}
-							checked={value === option.key}
-							onChange={() => onChange(option.key)}
-							className="sr-only"
-						/>
-						{option.priority}
-					</label>
-				))}
-			</div>
-		</fieldset>
-	);
-}
+const unsure = { key: "", priority: "ჯერ არ ვიცი" };
 
-/**
- * The answer line. Every possible answer sits in the same grid cell, so the
- * box stays as tall as the longest answer. A live region announces the
- * current recommendation.
- */
-function Recommendation({
+function PriorityComparison({
 	products,
 	advantages,
-	active,
 }: {
 	products: PublicProduct[];
 	advantages: Advantage[];
-	active?: Advantage;
 }) {
+	const name = useId();
+	const [priority, setPriority] = useState("");
+	const cards = useMemo(() => {
+		const strengths = Map.groupBy(advantages, ({ winner }) => winner);
+		return products.map((product, index) => ({
+			product,
+			index,
+			strengths: strengths.get(index) ?? [],
+		}));
+	}, [products, advantages]);
+	const picked = advantages.find(({ key }) => key === priority);
+	const winner = picked?.winner ?? 0;
+	const orderedCards =
+		winner > 0
+			? [cards[winner], ...cards.filter(({ index }) => index !== winner)]
+			: cards;
+
+	function selectPriority(key: string) {
+		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+			setPriority(key);
+			return;
+		}
+		startTransition(() => {
+			addTransitionType("epilator-choice");
+			setPriority(key);
+		});
+	}
+
 	return (
-		<div className="chooser-answer">
-			<div className="chooser-answer-stack" aria-hidden="true">
-				<p data-active={!active} className="text-muted-foreground">
-					{choosePriority}
-				</p>
-				{advantages.map((advantage) => (
-					<p key={advantage.key} data-active={advantage === active}>
-						<Sparkles
-							size={16}
-							className="mr-2 inline-block align-[-2px] text-brand"
-							aria-hidden="true"
-						/>
-						ჩვენი რჩევა: <strong>{products[advantage.winner].name}</strong>
-						<span className="text-muted-foreground"> — {advantage.reason}</span>
-					</p>
-				))}
-			</div>
+		<div className="chooser">
+			{advantages.length > 0 ? (
+				<div className="chooser-controls">
+					<fieldset className="m-0 min-w-0 border-0 p-0">
+						<legend className="mb-3 p-0 text-body font-semibold">
+							რა არის შენთვის მთავარი?
+						</legend>
+						<div className="flex flex-wrap gap-2">
+							{[unsure, ...advantages].map(({ key, priority: label }) => (
+								<label key={key} className="choice-chip">
+									<input
+										type="radio"
+										name={name}
+										value={key}
+										defaultChecked={!key}
+										onChange={() => selectPriority(key)}
+										className="sr-only"
+									/>
+									{label}
+								</label>
+							))}
+						</div>
+					</fieldset>
+				</div>
+			) : null}
 			<p className="sr-only" role="status" aria-atomic="true">
-				{active
-					? `ჩვენი რჩევა: ${products[active.winner].name} — ${active.reason}`
-					: choosePriority}
+				{picked
+					? `ჩვენი რჩევა: ${products[winner].name} — ${picked.reason}`
+					: ""}
 			</p>
-			<ChatButton variant="outline" size="compact" className="px-4">
-				მოგვწერე
-			</ChatButton>
+			<ul className="chooser-cards">
+				{orderedCards.map(({ product, index, strengths }) => (
+					<ViewTransition
+						key={product.id}
+						default="none"
+						update={cardTransition}
+					>
+						<li className="flex min-w-0">
+							<ChooserCard
+								product={product}
+								strengths={strengths}
+								highlight={picked?.winner === index ? picked.key : undefined}
+							/>
+						</li>
+					</ViewTransition>
+				))}
+			</ul>
 		</div>
 	);
 }
@@ -199,47 +181,45 @@ const ChooserCard = memo(function ChooserCard({
 			data-product
 			data-picked={highlight !== undefined}
 		>
-			<span className="chooser-badge" aria-hidden="true">
-				<Check size={14} strokeWidth={2.5} />
-				შენი არჩევანი
-			</span>
-			<Link
-				to="/products/$slug"
-				params={{ slug: product.slug }}
-				className="block self-start rounded-2xl"
-				tabIndex={-1}
-				aria-label={detailLabel}
-				{...motion}
-			>
-				<div
-					className="grid aspect-square place-items-center overflow-hidden rounded-2xl surface-image"
-					data-product-frame
+			{highlight !== undefined ? (
+				<span className="chooser-recommended">ჩვენი რჩევა</span>
+			) : null}
+			<div className="chooser-card-heading">
+				<Link
+					to="/products/$slug"
+					params={{ slug: product.slug }}
+					className="block self-start rounded-2xl"
+					tabIndex={-1}
+					aria-label={detailLabel}
+					{...motion}
 				>
-					{imageProps ? (
-						<img
-							{...imageProps}
-							alt=""
-							width="192"
-							height="192"
-							loading="lazy"
-							decoding="async"
-							className="size-full object-contain p-2 mix-blend-multiply sm:p-3"
-						/>
-					) : null}
+					<div className="chooser-card-image" data-product-frame>
+						{imageProps ? (
+							<img
+								{...imageProps}
+								alt=""
+								width="192"
+								height="192"
+								loading="lazy"
+								decoding="async"
+								className="size-full object-contain p-2 mix-blend-multiply sm:p-3"
+							/>
+						) : null}
+					</div>
+				</Link>
+				<div className="min-w-0">
+					<DiscountNote product={product} className="mb-0.5" />
+					<h3 className="m-0 text-body leading-snug">{product.name}</h3>
+					<ProductPrice
+						product={product}
+						className="mt-1 mb-0 text-body sm:text-subheading"
+					/>
 				</div>
-			</Link>
-			<div className="flex min-w-0 flex-1 flex-col">
-				<DiscountNote product={product} className="mb-0.5" />
-				<h3 className="m-0 text-body font-semibold leading-snug">
-					{product.name}
-				</h3>
-				<ProductPrice
-					product={product}
-					className="mt-1 mb-0 text-body sm:text-subheading"
-				/>
+			</div>
+			<div className="chooser-card-body">
 				{strengths.length > 0 ? (
 					<>
-						<span className="mt-4 mb-1.5 text-caption font-semibold text-muted-foreground">
+						<span className="mb-2 block text-caption font-semibold text-muted-foreground">
 							რით გამოირჩევა
 						</span>
 						<ul className="m-0 grid list-none gap-0.5 p-0 text-sm">
@@ -260,8 +240,8 @@ const ChooserCard = memo(function ChooserCard({
 						</ul>
 					</>
 				) : null}
-				{/* mt-auto lines the buttons up across cards of different length. */}
-				<div className="mt-auto pt-5">
+
+				<div className="mt-auto pt-4">
 					<Button
 						asChild
 						variant="outline"

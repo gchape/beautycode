@@ -67,10 +67,7 @@ function RatingSummary({
 	return (
 		<p className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1">
 			<span className="sr-only">Facebook-ის რეიტინგი: {label} / 5.</span>
-			<span
-				className="text-[2rem] leading-none font-bold tabular-nums"
-				aria-hidden="true"
-			>
+			<span className="text-price font-bold tabular-nums" aria-hidden="true">
 				{label}
 			</span>
 			<Stars rating={rating} />
@@ -124,7 +121,9 @@ function ReviewCard({ review }: { review: Review }) {
 					{Array.from(author)[0]}
 				</span>
 				<span className="min-w-0">
-					<span className="block truncate text-sm font-semibold">{author}</span>
+					<span className="block text-sm font-semibold wrap-anywhere">
+						{author}
+					</span>
 					<span className="block text-caption text-muted-foreground">
 						{review.date} · Facebook
 					</span>

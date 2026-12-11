@@ -68,7 +68,7 @@ export function Select({
 				)}
 				{...labelling}
 			>
-				<span className="min-w-0 truncate">
+				<span className="min-w-0 wrap-anywhere whitespace-normal">
 					<SelectPrimitive.Value placeholder={placeholder} />
 				</span>
 				<SelectPrimitive.Icon asChild>
@@ -85,7 +85,7 @@ export function Select({
 					position="popper"
 					sideOffset={6}
 					collisionPadding={12}
-					className="z-50 max-h-[min(var(--radix-select-content-available-height),20rem)] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-2xl border border-border bg-background shadow-[var(--shadow-raised)]"
+					className="z-50 max-h-[min(var(--radix-select-content-available-height),20rem)] max-w-[var(--radix-select-content-available-width)] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-2xl border border-border bg-background shadow-[var(--shadow-raised)]"
 				>
 					<SelectPrimitive.Viewport className="p-1.5">
 						{options.map((option) => (
@@ -94,7 +94,7 @@ export function Select({
 								value={encode(option.value) as string}
 								className="relative flex min-h-10 cursor-pointer items-center rounded-xl py-2 pr-9 pl-3 text-sm text-foreground outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-muted data-[state=checked]:font-semibold"
 							>
-								<SelectPrimitive.ItemText>
+								<SelectPrimitive.ItemText className="min-w-0 wrap-anywhere">
 									{option.label}
 								</SelectPrimitive.ItemText>
 								<SelectPrimitive.ItemIndicator className="absolute right-3 inline-flex text-brand">
