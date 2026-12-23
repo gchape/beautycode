@@ -1,13 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import {
-	BreadcrumbItem,
-	BreadcrumbLink,
-	BreadcrumbList,
-	BreadcrumbPage,
-	Breadcrumb as BreadcrumbRoot,
-	BreadcrumbSeparator,
-} from "./ui/breadcrumb.tsx";
 
 /**
  * Page trail: Home → …children → current page.
@@ -22,35 +14,19 @@ export function Breadcrumb({
 	children?: ReactNode;
 }) {
 	return (
-		<BreadcrumbRoot
-			aria-label="გვერდის მდებარეობა"
-			className="mb-8 text-sm text-muted-foreground max-[560px]:mb-6"
-		>
-			<BreadcrumbList className="gap-x-2.5 gap-y-1 text-inherit sm:gap-x-2.5">
+		<nav className="breadcrumb" aria-label="გვერდის მდებარეობა">
+			<ol>
 				<Crumb>
 					<Link to="/">მთავარი</Link>
 				</Crumb>
 				{children}
-				<BreadcrumbItem className="min-w-0">
-					<BreadcrumbPage className="wrap-anywhere">{title}</BreadcrumbPage>
-				</BreadcrumbItem>
-			</BreadcrumbList>
-		</BreadcrumbRoot>
+				<li aria-current="page">{title}</li>
+			</ol>
+		</nav>
 	);
 }
 
-/** One linked step in the trail, followed by its separator. */
+/** One linked step in the trail; CSS draws the separator after it. */
 export function Crumb({ children }: { children: ReactNode }) {
-	return (
-		<>
-			<BreadcrumbItem>
-				<BreadcrumbLink asChild className="hover:text-brand">
-					{children}
-				</BreadcrumbLink>
-			</BreadcrumbItem>
-			<BreadcrumbSeparator className="text-border-strong">
-				/
-			</BreadcrumbSeparator>
-		</>
-	);
+	return <li>{children}</li>;
 }

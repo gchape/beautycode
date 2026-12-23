@@ -1,104 +1,104 @@
-import { XIcon } from "lucide-react";
-import { Dialog as SheetPrimitive } from "radix-ui";
-import type * as React from "react";
-import { cn } from "@/lib/utils";
+import { X } from "lucide-react";
+import {
+	type MouseEvent,
+	type ReactNode,
+	useEffect,
+	useId,
+	useRef,
+	useState,
+} from "react";
+import { cn } from "../../lib/utils.ts";
+import { Button } from "./button.tsx";
 
-function Sheet(props: React.ComponentProps<typeof SheetPrimitive.Root>) {
-	return <SheetPrimitive.Root data-slot="sheet" {...props} />;
-}
-function SheetTrigger(
-	props: React.ComponentProps<typeof SheetPrimitive.Trigger>,
-) {
-	return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />;
-}
-function SheetPortal(
-	props: React.ComponentProps<typeof SheetPrimitive.Portal>,
-) {
-	return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />;
-}
-function SheetOverlay({
-	className,
-	...props
-}: React.ComponentProps<typeof SheetPrimitive.Overlay>) {
-	return (
-		<SheetPrimitive.Overlay
-			data-slot="sheet-overlay"
-			className={cn(
-				"fixed inset-0 z-50 bg-overlay backdrop-blur-[2px]",
-				className,
-			)}
-			{...props}
-		/>
-	);
-}
-
-function SheetContent({
+/**
+ * Modal panel on the native <dialog>: the browser provides the top layer,
+ * focus trap, focus return, Escape and an inert page. Motion is CSS only.
+ */
+export function Sheet({
+	open,
+	onClose,
+	side,
+	title,
+	description,
+	footer,
 	className,
 	children,
-	side = "right",
-	showCloseButton = true,
-	...props
-}: React.ComponentProps<typeof SheetPrimitive.Content> & {
-	side?: "top" | "right" | "bottom" | "left";
-	showCloseButton?: boolean;
+}: {
+	open: boolean;
+	onClose: () => void;
+	side: "right" | "bottom";
+	title: string;
+	description: string;
+	footer: ReactNode;
+	className?: string;
+	children: ReactNode;
 }) {
+	const dialog = useRef<HTMLDialogElement>(null);
+	const id = useId();
+	// Contents mount on first open and then stay, so the exit can animate.
+	const [mounted, setMounted] = useState(open);
+	if (open && !mounted) setMounted(true);
+
+	useEffect(() => {
+		const element = dialog.current;
+		if (!element || element.open === open) return;
+		if (open) element.showModal();
+		else element.close();
+	}, [open]);
+
 	return (
-		<SheetPortal>
-			<SheetOverlay />
-			<SheetPrimitive.Content
-				data-slot="sheet-content"
-				data-side={side}
-				className={cn(
-					"fixed z-50 flex flex-col gap-4 bg-background shadow-lg",
-					side === "right" &&
-						"inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm",
-					side === "left" &&
-						"inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-sm",
-					side === "top" && "inset-x-0 top-0 h-auto border-b",
-					side === "bottom" && "inset-x-0 bottom-0 h-auto border-t",
-					className,
-				)}
-				{...props}
-			>
-				{children}
-				{showCloseButton && (
-					<SheetPrimitive.Close
-						data-slot="sheet-close"
-						className="absolute top-4 right-4 grid size-11 place-items-center rounded-full bg-muted ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none data-[state=open]:bg-secondary"
-					>
-						<XIcon className="size-4" />
-						<span className="sr-only">დახურვა</span>
-					</SheetPrimitive.Close>
-				)}
-			</SheetPrimitive.Content>
-		</SheetPortal>
+		// biome-ignore lint/a11y/useKeyWithClickEvents: Escape is built into <dialog>; this only adds backdrop clicks.
+		<dialog
+			ref={dialog}
+			className={cn("sheet", className)}
+			data-side={side}
+			closedby="any"
+			aria-labelledby={`${id}-title`}
+			aria-describedby={`${id}-description`}
+			onClose={onClose}
+			onClick={closeFromBackdrop}
+		>
+			{mounted ? (
+				<>
+					<div className="sheet-header">
+						<div>
+							<h2 id={`${id}-title`} className="m-0 text-subheading">
+								{title}
+							</h2>
+							<p
+								id={`${id}-description`}
+								className="mt-0.5 mb-0 text-sm text-muted-foreground"
+							>
+								{description}
+							</p>
+						</div>
+						<Button
+							variant="secondary"
+							size="icon"
+							aria-label="დახურვა"
+							onClick={onClose}
+						>
+							<X size={18} aria-hidden="true" />
+						</Button>
+					</div>
+					<div className="sheet-body">{children}</div>
+					<div className="sheet-footer">{footer}</div>
+				</>
+			) : null}
+		</dialog>
 	);
 }
 
-function SheetTitle({
-	className,
-	...props
-}: React.ComponentProps<typeof SheetPrimitive.Title>) {
-	return (
-		<SheetPrimitive.Title
-			data-slot="sheet-title"
-			className={cn("text-subheading font-semibold text-foreground", className)}
-			{...props}
-		/>
-	);
+/** Light dismiss for browsers without `closedby` (Safari). */
+function closeFromBackdrop(event: MouseEvent<HTMLDialogElement>) {
+	const dialog = event.currentTarget;
+	const native = "closedBy" in HTMLDialogElement.prototype;
+	if (native || event.target !== dialog) return;
+	const { top, right, bottom, left } = dialog.getBoundingClientRect();
+	const inside =
+		event.clientY >= top &&
+		event.clientY <= bottom &&
+		event.clientX >= left &&
+		event.clientX <= right;
+	if (!inside) dialog.close();
 }
-
-function SheetDescription({
-	className,
-	...props
-}: React.ComponentProps<typeof SheetPrimitive.Description>) {
-	return (
-		<SheetPrimitive.Description
-			data-slot="sheet-description"
-			className={cn("text-sm text-muted-foreground", className)}
-			{...props}
-		/>
-	);
-}
-
-export { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger };

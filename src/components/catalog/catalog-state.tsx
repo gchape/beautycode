@@ -3,7 +3,13 @@ import {
 	useNavigate,
 	useRouterState,
 } from "@tanstack/react-router";
-import { createContext, type ReactNode, use, useMemo } from "react";
+import {
+	createContext,
+	type ReactNode,
+	use,
+	useDeferredValue,
+	useMemo,
+} from "react";
 import type { PublicProduct } from "../../data/catalog.ts";
 import {
 	type CatalogSearch,
@@ -50,10 +56,13 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
 	const min = useCatalogSearch((search) => search.min);
 	const max = useCatalogSearch((search) => search.max);
 	const sort = useCatalogSearch((search) => search.sort);
-	const products = useMemo(
+	const filtered = useMemo(
 		() => filterProducts(matches, { category, discount, min, max, sort }),
 		[matches, category, discount, min, max, sort],
 	);
+	// Deferred: controls respond at once, and the grid updates in a transition,
+	// which is what lets its cards animate to their new places.
+	const products = useDeferredValue(filtered);
 
 	return (
 		<ActionsContext value={actions}>

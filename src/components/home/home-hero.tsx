@@ -5,7 +5,7 @@ import { productImageProps } from "../../lib/product-images.ts";
 import { productLinkMotion } from "../../lib/product-transition.ts";
 import { DiscountNote, ProductPrice } from "../catalog/product-price.tsx";
 import { ChatButton } from "../contact/chat-button.tsx";
-import { Button } from "../ui/button.tsx";
+import { buttonClass } from "../ui/button.tsx";
 
 /** `products` arrive pre-filtered by the home loader (featured epilators). */
 export function HomeHero({ products }: { products: PublicProduct[] }) {
@@ -29,16 +29,18 @@ export function HomeHero({ products }: { products: PublicProduct[] }) {
 						ყოველდღიურობას უფრო მარტივს გახდის.
 					</p>
 					<div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-						<Button asChild size="lg">
-							<Link to="/products" search={{}} className="action-link">
-								ყველა პროდუქტი
-								<ArrowRight
-									className="action-arrow"
-									size={18}
-									aria-hidden="true"
-								/>
-							</Link>
-						</Button>
+						<Link
+							to="/products"
+							search={{}}
+							className={buttonClass({ size: "lg", className: "action-link" })}
+						>
+							ყველა პროდუქტი
+							<ArrowRight
+								className="action-arrow"
+								size={18}
+								aria-hidden="true"
+							/>
+						</Link>
 						<ChatButton variant="outline" size="lg">
 							დაგეხმარებით არჩევანში
 						</ChatButton>

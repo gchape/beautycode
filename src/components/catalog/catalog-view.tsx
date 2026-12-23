@@ -85,20 +85,18 @@ const sortOptions = [
 function SortSelect() {
 	const sort = useCatalogSearch((search) => search.sort ?? "newest");
 	const { update } = useCatalogActions();
-	const labelId = useId();
+	const id = useId();
 	return (
-		<div className="flex w-full min-w-0 items-center justify-end gap-2 text-sm text-muted-foreground sm:w-auto">
-			<span id={labelId} className="max-sm:sr-only">
+		<div className="catalog-sort">
+			<label htmlFor={id} className="max-sm:sr-only">
 				დალაგება
-			</span>
+			</label>
 			<Select
-				aria-labelledby={labelId}
-				density="compact"
-				className="w-full rounded-full px-4 font-semibold sm:w-56"
+				id={id}
 				options={sortOptions}
 				value={sort}
-				onValueChange={(value) =>
-					update({ sort: value as CatalogSearch["sort"] })
+				onChange={(event) =>
+					update({ sort: event.target.value as CatalogSearch["sort"] })
 				}
 			/>
 		</div>
@@ -118,16 +116,16 @@ function CatalogEmptyState() {
 	// Text matched something, but the filters hid it all.
 	const filtersHideResults = relaxedCount > 0;
 	return (
-		<section className="catalog-empty" aria-labelledby="catalog-empty-title">
-			<span className="catalog-empty-icon" aria-hidden="true">
+		<section className="empty-state" aria-labelledby="catalog-empty-title">
+			<span className="empty-state-icon" aria-hidden="true">
 				<SearchX size={26} strokeWidth={1.75} />
 			</span>
-			<h2 id="catalog-empty-title" className="m-0 text-subheading">
+			<h2 id="catalog-empty-title">
 				{query
 					? `„${query}“ — ვერაფერი მოიძებნა`
 					: "ამ ფილტრებით ვერაფერი მოიძებნა"}
 			</h2>
-			<p className="mx-auto mt-2 mb-6 max-w-[46ch] text-sm text-muted-foreground">
+			<p>
 				{filtersHideResults
 					? `ძიებას ${relaxedCount} პროდუქტი ემთხვევა, მაგრამ არჩეული ფილტრები მათ მალავს.`
 					: "შეამოწმე მართლწერა ან სცადე უფრო ზოგადი სიტყვა, მაგალითად „ეპილატორი“."}
@@ -165,7 +163,7 @@ function CatalogEmptyState() {
 								<Link
 									to="/categories/$slug"
 									params={{ slug: category.slug }}
-									className="filter-chip"
+									className="filter-chip pressable"
 								>
 									{category.name}
 								</Link>

@@ -1,4 +1,4 @@
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import {
 	type FormEvent,
 	type ReactNode,
@@ -8,9 +8,7 @@ import {
 } from "react";
 import type { PublicProduct } from "../../data/catalog.ts";
 import { pricePresets } from "../../lib/catalog-search.ts";
-import { cn } from "../../lib/utils.ts";
 import { Button } from "../ui/button.tsx";
-import { Checkbox } from "../ui/checkbox.tsx";
 import { Input } from "../ui/input.tsx";
 import {
 	useCatalogActions,
@@ -27,20 +25,14 @@ import { useCategories } from "./category-context.tsx";
 export function CatalogFilterPanel() {
 	return (
 		<div className="flex flex-col gap-7">
-			<FilterSection title="კატეგორია">
-				<CategoryOptions />
-			</FilterSection>
-			<FilterSection title="ფასი">
-				<PriceOptions />
-			</FilterSection>
-			<FilterSection title="შეთავაზებები">
-				<DiscountOption />
-			</FilterSection>
+			<CategoryFilter />
+			<PriceFilter />
+			<OfferFilter />
 		</div>
 	);
 }
 
-function FilterSection({
+function FilterGroup({
 	title,
 	children,
 }: {
@@ -48,46 +40,47 @@ function FilterSection({
 	children: ReactNode;
 }) {
 	return (
-		<section className="flex flex-col gap-2.5">
-			<h3 className="m-0 text-caption">{title}</h3>
+		<fieldset className="filter-group">
+			<legend>{title}</legend>
 			{children}
-		</section>
+		</fieldset>
 	);
 }
 
-/** A selectable row: check mark, label, optional trailing count. */
+/** A native radio or checkbox row with an optional trailing count. */
 function FilterOption({
-	selected,
-	onSelect,
-	children,
+	type,
+	name,
+	checked,
+	onChange,
 	count,
+	children,
 }: {
-	selected: boolean;
-	onSelect: () => void;
-	children: ReactNode;
+	type: "radio" | "checkbox";
+	name?: string;
+	checked: boolean;
+	onChange: (checked: boolean) => void;
 	count?: number;
+	children: ReactNode;
 }) {
 	return (
-		<button
-			type="button"
-			aria-pressed={selected}
-			onClick={onSelect}
-			className="filter-option"
-		>
-			<span className="filter-option-mark" aria-hidden="true">
-				{selected ? <Check size={13} strokeWidth={3} /> : null}
-			</span>
-			<span className="min-w-0 flex-1 text-left">{children}</span>
+		<label className="filter-option">
+			<input
+				type={type}
+				name={name}
+				checked={checked}
+				onChange={(event) => onChange(event.target.checked)}
+			/>
+			<span className="min-w-0 flex-1">{children}</span>
 			{count !== undefined ? (
-				<span className="text-caption tabular-nums text-muted-foreground">
-					{count}
-				</span>
+				<span className="tabular-nums text-muted-foreground">{count}</span>
 			) : null}
-		</button>
+		</label>
 	);
 }
 
-function CategoryOptions() {
+function CategoryFilter() {
+	const name = useId();
 	const selected = useCatalogSearch((search) => search.category);
 	const { update } = useCatalogActions();
 	const categories = useCategories();
@@ -95,29 +88,29 @@ function CategoryOptions() {
 	const matches = useCatalogMatches();
 	const counts = useMemo(() => countByCategory(matches), [matches]);
 	return (
-		<div className="flex flex-col gap-0.5">
+		<FilterGroup title="კატეგორია">
 			<FilterOption
-				selected={!selected}
+				type="radio"
+				name={name}
+				checked={!selected}
 				count={matches.length}
-				onSelect={() => update({ category: undefined })}
+				onChange={() => update({ category: undefined })}
 			>
 				ყველა
 			</FilterOption>
 			{categories.map((category) => (
 				<FilterOption
 					key={category.slug}
-					selected={selected === category.slug}
+					type="radio"
+					name={name}
+					checked={selected === category.slug}
 					count={counts.get(category.slug) ?? 0}
-					onSelect={() =>
-						update({
-							category: selected === category.slug ? undefined : category.slug,
-						})
-					}
+					onChange={() => update({ category: category.slug })}
 				>
 					{category.name}
 				</FilterOption>
 			))}
-		</div>
+		</FilterGroup>
 	);
 }
 
@@ -128,32 +121,31 @@ function countByCategory(products: readonly PublicProduct[]) {
 	return counts;
 }
 
-function PriceOptions() {
+type PriceRange = { min?: number; max?: number };
+
+const priceOptions: readonly (PriceRange & { label: string })[] = [
+	{ label: "ნებისმიერი" },
+	...pricePresets,
+];
+
+function PriceFilter() {
+	const name = useId();
 	const currentMin = useCatalogSearch((search) => search.min);
 	const currentMax = useCatalogSearch((search) => search.max);
 	const { update } = useCatalogActions();
 	return (
-		<>
-			<div className="flex flex-col gap-0.5">
-				{pricePresets.map((preset) => {
-					const min = "min" in preset ? preset.min : undefined;
-					const max = "max" in preset ? preset.max : undefined;
-					const selected = currentMin === min && currentMax === max;
-					return (
-						<FilterOption
-							key={preset.label}
-							selected={selected}
-							onSelect={() =>
-								update(
-									selected ? { min: undefined, max: undefined } : { min, max },
-								)
-							}
-						>
-							{preset.label}
-						</FilterOption>
-					);
-				})}
-			</div>
+		<FilterGroup title="ფასი">
+			{priceOptions.map(({ label, min, max }) => (
+				<FilterOption
+					key={label}
+					type="radio"
+					name={name}
+					checked={currentMin === min && currentMax === max}
+					onChange={() => update({ min, max })}
+				>
+					{label}
+				</FilterOption>
+			))}
 			{/* Remount when the URL range changes so the inputs show it. */}
 			<CustomPriceRange
 				key={`${currentMin ?? ""}-${currentMax ?? ""}`}
@@ -161,71 +153,40 @@ function PriceOptions() {
 				max={currentMax}
 				onApply={update}
 			/>
-		</>
+		</FilterGroup>
 	);
 }
+
+const parsePrice = (value: string) =>
+	value.trim() === "" ? undefined : Math.max(0, Number(value));
 
 function CustomPriceRange({
 	min,
 	max,
 	onApply,
-}: {
-	min?: number;
-	max?: number;
-	onApply: (range: { min?: number; max?: number }) => void;
-}) {
-	const id = useId();
+}: PriceRange & { onApply: (range: PriceRange) => void }) {
 	const [from, setFrom] = useState(min === undefined ? "" : String(min));
 	const [to, setTo] = useState(max === undefined ? "" : String(max));
-	const parse = (value: string) =>
-		value.trim() === "" ? undefined : Math.max(0, Number(value));
 	function submit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
-		let nextMin = parse(from);
-		let nextMax = parse(to);
-		if (nextMin !== undefined && nextMax !== undefined && nextMin > nextMax)
-			[nextMin, nextMax] = [nextMax, nextMin];
-		onApply({ min: nextMin, max: nextMax });
+		const low = parsePrice(from);
+		const high = parsePrice(to);
+		const swapped = low !== undefined && high !== undefined && low > high;
+		onApply(swapped ? { min: high, max: low } : { min: low, max: high });
 	}
 	return (
 		<form
 			onSubmit={submit}
-			className="mt-1 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2"
+			className="price-range"
 			aria-label="ფასის დიაპაზონი"
 		>
-			<label htmlFor={`${id}-min`} className="flex flex-col gap-1 text-caption">
-				<span className="text-muted-foreground">დან, ₾</span>
-				<Input
-					id={`${id}-min`}
-					type="number"
-					inputMode="decimal"
-					min="0"
-					step="0.01"
-					density="compact"
-					className="tabular-nums"
-					value={from}
-					onChange={(event) => setFrom(event.target.value)}
-				/>
-			</label>
-			<label htmlFor={`${id}-max`} className="flex flex-col gap-1 text-caption">
-				<span className="text-muted-foreground">მდე, ₾</span>
-				<Input
-					id={`${id}-max`}
-					type="number"
-					inputMode="decimal"
-					min="0"
-					step="0.01"
-					density="compact"
-					className="tabular-nums"
-					value={to}
-					onChange={(event) => setTo(event.target.value)}
-				/>
-			</label>
+			<PriceInput label="დან, ₾" value={from} onChange={setFrom} />
+			<PriceInput label="მდე, ₾" value={to} onChange={setTo} />
 			<Button
 				type="submit"
 				variant="outline"
-				size="icon-lg"
-				className="sm:size-9 sm:min-h-9"
+				size="icon"
+				className="sm:size-10"
 				aria-label="ფასის დიაპაზონის გამოყენება"
 			>
 				<ArrowRight size={16} aria-hidden="true" />
@@ -234,29 +195,45 @@ function CustomPriceRange({
 	);
 }
 
-function DiscountOption() {
-	const checked = useCatalogSearch((search) => search.discount ?? false);
-	const { update } = useCatalogActions();
+function PriceInput({
+	label,
+	value,
+	onChange,
+}: {
+	label: string;
+	value: string;
+	onChange: (value: string) => void;
+}) {
 	const id = useId();
 	return (
-		<label
-			htmlFor={id}
-			className={cn(
-				"flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm sm:min-h-10",
-				checked
-					? "border-primary bg-muted font-semibold"
-					: "border-border hover:border-border-strong",
-			)}
-		>
-			<Checkbox
+		<div>
+			<label htmlFor={id}>{label}</label>
+			<Input
 				id={id}
-				className="size-4.5 rounded-md"
-				checked={checked}
-				onCheckedChange={(value) =>
-					update({ discount: value === true || undefined })
-				}
+				type="number"
+				inputMode="decimal"
+				min="0"
+				step="0.01"
+				className="tabular-nums"
+				value={value}
+				onChange={(event) => onChange(event.target.value)}
 			/>
-			მხოლოდ ფასდაკლებით
-		</label>
+		</div>
+	);
+}
+
+function OfferFilter() {
+	const checked = useCatalogSearch((search) => search.discount ?? false);
+	const { update } = useCatalogActions();
+	return (
+		<FilterGroup title="შეთავაზებები">
+			<FilterOption
+				type="checkbox"
+				checked={checked}
+				onChange={(next) => update({ discount: next || undefined })}
+			>
+				მხოლოდ ფასდაკლებით
+			</FilterOption>
+		</FilterGroup>
 	);
 }

@@ -1,64 +1,57 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import { Slot } from "radix-ui";
-import type * as React from "react";
-import { cn } from "@/lib/utils";
+import type { ComponentProps } from "react";
+import { cn } from "../../lib/utils.ts";
 
 const buttonVariants = cva(
-	// Pill-shaped actions; press feedback (scale) lives in animation.css.
-	"inline-flex h-auto max-w-full min-w-0 shrink-0 items-center justify-center gap-2.5 whitespace-normal rounded-full border border-transparent text-sm font-semibold shadow-none disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
+	// Pill-shaped actions. `pressable` is the shared press feedback (motion.css).
+	"pressable inline-flex max-w-full min-w-0 shrink-0 items-center justify-center rounded-full border border-transparent text-sm font-semibold disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
 	{
 		variants: {
 			variant: {
 				default: "bg-primary text-primary-foreground hover:bg-primary-hover",
-				destructive: "bg-destructive text-white",
 				outline:
 					"border-border-strong bg-transparent hover:border-brand-muted hover:bg-muted",
-				secondary: "bg-secondary hover:bg-rose-surface",
+				secondary:
+					"bg-secondary text-secondary-foreground hover:bg-secondary-hover",
 				ghost: "bg-transparent hover:bg-muted",
-				link: "underline underline-offset-4 hover:text-brand",
+				/** On a product-coloured surface. */
+				glass: "bg-background/60 hover:bg-background/90",
+				/** On the dark brand surface. */
+				light: "bg-background text-foreground hover:bg-secondary",
+				/** Repeated per card, so it stays quiet: text, no box. */
+				quiet:
+					"justify-start underline decoration-border-strong underline-offset-[0.35em] hover:decoration-current",
 			},
 			size: {
-				default: "min-h-12 px-6 py-3",
-				compact: "min-h-11 gap-2 px-3 py-1.5 text-sm sm:min-h-9",
-				xs: "min-h-7 px-2 py-1 text-xs",
-				sm: "min-h-9 px-3 py-2",
-				lg: "min-h-13 px-8 py-3.5 text-body",
-				icon: "size-9 min-h-9 gap-0 p-0",
-				"icon-xs": "size-6 min-h-6 gap-0 p-0",
-				"icon-sm": "size-8 min-h-8 gap-0 p-0",
-				"icon-lg": "size-11 min-h-11 gap-0 p-0",
+				default: "min-h-12 gap-2.5 px-6 py-3",
+				compact: "min-h-11 gap-2 px-4 py-1.5 sm:min-h-10",
+				lg: "min-h-13 gap-2.5 px-8 py-3.5 text-body",
+				icon: "size-11",
+				text: "min-h-11 gap-2 py-1",
 			},
 		},
-		defaultVariants: {
-			variant: "default",
-			size: "default",
-		},
+		defaultVariants: { variant: "default", size: "default" },
 	},
 );
 
-function Button({
-	className,
-	variant = "default",
-	size = "default",
-	asChild = false,
-	type,
-	...props
-}: React.ComponentProps<"button"> &
-	VariantProps<typeof buttonVariants> & {
-		asChild?: boolean;
-	}) {
-	const Comp = asChild ? Slot.Root : "button";
+type ButtonStyle = VariantProps<typeof buttonVariants> & { className?: string };
 
+/** Button look for links: `<Link className={buttonClass({ size: "lg" })}>`. */
+export const buttonClass = ({ className, ...variants }: ButtonStyle = {}) =>
+	cn(buttonVariants(variants), className);
+
+export function Button({
+	className,
+	variant,
+	size,
+	type = "button",
+	...props
+}: ComponentProps<"button"> & ButtonStyle) {
 	return (
-		<Comp
-			type={asChild ? undefined : (type ?? "button")}
-			data-slot="button"
-			data-variant={variant}
-			data-size={size}
-			className={cn(buttonVariants({ variant, size, className }))}
+		<button
+			type={type}
+			className={buttonClass({ variant, size, className })}
 			{...props}
 		/>
 	);
 }
-
-export { Button };

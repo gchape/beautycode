@@ -44,7 +44,7 @@ export function ActiveFilters() {
 				<li key={label} className="min-w-0 max-w-full">
 					<button
 						type="button"
-						className="filter-chip"
+						className="filter-chip pressable"
 						aria-label={`${label} — ფილტრის მოხსნა`}
 						onClick={() => update(reset)}
 					>
@@ -54,11 +54,7 @@ export function ActiveFilters() {
 				</li>
 			))}
 			<li>
-				<button
-					type="button"
-					onClick={clear}
-					className="min-h-9 px-2 text-sm font-semibold underline underline-offset-4 hover:text-brand"
-				>
+				<button type="button" onClick={clear} className="text-link px-2">
 					ყველას გასუფთავება
 				</button>
 			</li>

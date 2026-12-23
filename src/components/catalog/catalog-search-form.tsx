@@ -1,8 +1,6 @@
 import { Search } from "lucide-react";
 import { useState, useTransition } from "react";
 import { Button } from "../ui/button.tsx";
-import { Input } from "../ui/input.tsx";
-import { Label } from "../ui/label.tsx";
 import { LoadingSpinner } from "../ui/loading-spinner.tsx";
 import { useCatalogActions, useCatalogSearch } from "./catalog-state.tsx";
 
@@ -26,23 +24,17 @@ export function CatalogSearchForm() {
 	return (
 		<search>
 			<form
-				className="catalog-toolbar group mb-4 flex items-center gap-2 rounded-full p-1.5 pl-4 focus-within:border-border-strong focus-within:ring-4 focus-within:ring-secondary"
+				className="catalog-search"
 				onSubmit={(event) => {
 					event.preventDefault();
 					startTransition(() => update({ q: query.trim() || undefined }));
 				}}
 			>
-				<Label className="sr-only" htmlFor="search">
+				<label className="sr-only" htmlFor="search">
 					პროდუქტის ძებნა
-				</Label>
-				<Search
-					size={18}
-					strokeWidth={1.75}
-					className="shrink-0 text-brand-muted transition-colors group-focus-within:text-brand"
-					aria-hidden="true"
-				/>
-				<Input
-					className="min-w-0 flex-1 appearance-none border-0 bg-transparent px-1 py-2 text-base shadow-none focus-visible:outline-none focus-visible:ring-0"
+				</label>
+				<Search size={18} strokeWidth={1.75} aria-hidden="true" />
+				<input
 					id="search"
 					enterKeyHint="search"
 					type="search"
@@ -53,8 +45,9 @@ export function CatalogSearchForm() {
 					onChange={(event) => setQuery(event.target.value)}
 				/>
 				<Button
-					className="min-h-11 gap-2 px-3 py-2 sm:px-6"
 					type="submit"
+					size="compact"
+					className="sm:min-h-11 sm:px-6"
 					disabled={pending}
 					aria-busy={pending}
 				>

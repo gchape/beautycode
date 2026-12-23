@@ -1,18 +1,13 @@
 import { SlidersHorizontal } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useCallback, useState } from "react";
 import { Button } from "../ui/button.tsx";
-import {
-	Sheet,
-	SheetContent,
-	SheetDescription,
-	SheetTitle,
-	SheetTrigger,
-} from "../ui/sheet.tsx";
+import { Sheet } from "../ui/sheet.tsx";
 import { useCatalogResults, useCatalogSearch } from "./catalog-state.tsx";
 
 /** Phone/tablet entry point to the filter panel, shown as a bottom sheet. */
 export function CatalogFilterSheet({ children }: { children: ReactNode }) {
 	const [open, setOpen] = useState(false);
+	const close = useCallback(() => setOpen(false), []);
 	const activeCount = useCatalogSearch(
 		({ category, min, max, discount }) =>
 			Number(Boolean(category)) +
@@ -20,36 +15,32 @@ export function CatalogFilterSheet({ children }: { children: ReactNode }) {
 			Number(Boolean(discount)),
 	);
 	return (
-		<Sheet open={open} onOpenChange={setOpen}>
-			<SheetTrigger asChild>
-				<Button variant="outline" size="compact" className="px-4 lg:hidden">
-					<SlidersHorizontal size={16} aria-hidden="true" />
-					ფილტრები
-					{activeCount > 0 ? (
-						<span className="inline-grid min-h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-caption leading-tight text-primary-foreground tabular-nums">
-							{activeCount}
-						</span>
-					) : null}
-				</Button>
-			</SheetTrigger>
-			<SheetContent
-				side="bottom"
-				className="max-h-[88dvh] gap-0 rounded-t-3xl border-0 p-0"
+		<>
+			<Button
+				variant="outline"
+				size="compact"
+				className="lg:hidden"
+				aria-haspopup="dialog"
+				aria-expanded={open}
+				onClick={() => setOpen(true)}
 			>
-				<div className="border-b border-border px-5 pt-5 pb-4 pr-16">
-					<SheetTitle className="m-0">ფილტრები</SheetTitle>
-					<SheetDescription className="mt-0.5 mb-0">
-						შედეგები მაშინვე განახლდება
-					</SheetDescription>
-				</div>
-				<div className="overflow-y-auto overscroll-contain px-5 py-5">
-					{children}
-				</div>
-				<div className="border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-					<ShowResultsButton onClick={() => setOpen(false)} />
-				</div>
-			</SheetContent>
-		</Sheet>
+				<SlidersHorizontal size={16} aria-hidden="true" />
+				ფილტრები
+				{activeCount > 0 ? (
+					<span className="filter-count">{activeCount}</span>
+				) : null}
+			</Button>
+			<Sheet
+				open={open}
+				onClose={close}
+				side="bottom"
+				title="ფილტრები"
+				description="შედეგები მაშინვე განახლდება"
+				footer={<ShowResultsButton onClick={close} />}
+			>
+				{children}
+			</Sheet>
+		</>
 	);
 }
 

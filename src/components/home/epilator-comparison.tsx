@@ -18,7 +18,7 @@ import { productImageProps } from "../../lib/product-images.ts";
 import { productLinkMotion } from "../../lib/product-transition.ts";
 import { DiscountNote, ProductPrice } from "../catalog/product-price.tsx";
 import { ChatButton } from "../contact/chat-button.tsx";
-import { Button } from "../ui/button.tsx";
+import { buttonClass } from "../ui/button.tsx";
 import { SectionHeading } from "./section-heading.tsx";
 
 const chooserImageSizes = "auto, (max-width: 639px) 5rem, 6.5rem";
@@ -242,27 +242,20 @@ const ChooserCard = memo(function ChooserCard({
 				) : null}
 
 				<div className="mt-auto pt-4">
-					<Button
-						asChild
-						variant="outline"
-						size="compact"
-						className="chooser-cta w-full"
+					<Link
+						to="/products/$slug"
+						params={{ slug: product.slug }}
+						className={buttonClass({
+							variant: "outline",
+							size: "compact",
+							className: "chooser-cta action-link w-full",
+						})}
+						aria-label={detailLabel}
+						{...motion}
 					>
-						<Link
-							to="/products/$slug"
-							params={{ slug: product.slug }}
-							className="action-link"
-							aria-label={detailLabel}
-							{...motion}
-						>
-							დეტალები
-							<ArrowRight
-								className="action-arrow"
-								size={15}
-								aria-hidden="true"
-							/>
-						</Link>
-					</Button>
+						დეტალები
+						<ArrowRight className="action-arrow" size={15} aria-hidden="true" />
+					</Link>
 				</div>
 			</div>
 		</article>

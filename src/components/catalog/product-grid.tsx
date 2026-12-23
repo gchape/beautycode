@@ -2,7 +2,6 @@ import { PackageOpen } from "lucide-react";
 import { memo } from "react";
 import { coverImage, type PublicProduct } from "../../data/catalog.ts";
 import { ChatButton } from "../contact/chat-button.tsx";
-import { Card } from "../ui/card.tsx";
 import { ProductCard } from "./product-card.tsx";
 
 export const ProductGrid = memo(function ProductGrid({
@@ -14,12 +13,12 @@ export const ProductGrid = memo(function ProductGrid({
 }) {
 	if (!products.length)
 		return (
-			<Card variant="empty">
+			<div className="empty-state">
 				<PackageOpen size={36} strokeWidth={1} />
 				<h2>პროდუქტები მალე დაემატება</h2>
 				<p>დამატებითი ინფორმაციისთვის დაგვიკავშირდი.</p>
 				<ChatButton variant="outline">დაგვიკავშირდი</ChatButton>
-			</Card>
+			</div>
 		);
 	const firstImageIndex = prioritizeFirstImage
 		? products.findIndex((product) => coverImage(product))

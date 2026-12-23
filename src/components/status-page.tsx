@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, RotateCw } from "lucide-react";
 import { useCategories } from "./catalog/category-context.tsx";
 import { categoryIcons } from "./category-icons.ts";
-import { Button } from "./ui/button.tsx";
+import { Button, buttonClass } from "./ui/button.tsx";
 
 /** 404: explains what happened and offers the ways back into the shop. */
 export function NotFoundPage() {
@@ -23,15 +23,19 @@ export function NotFoundPage() {
 				სასურველი კატალოგში.
 			</p>
 			<div className="status-actions">
-				<Button asChild size="lg">
-					<Link to="/products">
-						კატალოგის ნახვა
-						<ArrowRight size={18} aria-hidden="true" />
-					</Link>
-				</Button>
-				<Button asChild size="lg" variant="outline">
-					<Link to="/">მთავარი გვერდი</Link>
-				</Button>
+				<Link
+					to="/products"
+					className={buttonClass({ size: "lg", className: "action-link" })}
+				>
+					კატალოგის ნახვა
+					<ArrowRight className="action-arrow" size={18} aria-hidden="true" />
+				</Link>
+				<Link
+					to="/"
+					className={buttonClass({ size: "lg", variant: "outline" })}
+				>
+					მთავარი გვერდი
+				</Link>
 			</div>
 			{categories.length ? (
 				<nav className="status-links" aria-label="კატეგორიები">
@@ -42,7 +46,7 @@ export function NotFoundPage() {
 								key={category.slug}
 								to="/categories/$slug"
 								params={{ slug: category.slug }}
-								className="status-link"
+								className="status-link pressable"
 							>
 								<Icon size={18} strokeWidth={1.5} aria-hidden="true" />
 								{category.name}
@@ -75,9 +79,12 @@ export function ErrorPage({ reset }: { reset: () => void }) {
 				<Button size="lg" onClick={reset}>
 					ხელახლა ცდა
 				</Button>
-				<Button asChild size="lg" variant="outline">
-					<Link to="/">მთავარი გვერდი</Link>
-				</Button>
+				<Link
+					to="/"
+					className={buttonClass({ size: "lg", variant: "outline" })}
+				>
+					მთავარი გვერდი
+				</Link>
 			</div>
 		</section>
 	);
