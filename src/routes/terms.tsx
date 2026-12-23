@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PolicyPage } from "../components/policy.tsx";
+import terms from "../data/policies/terms.json";
 import { seoHead } from "../lib/seo.ts";
 
 export const Route = createFileRoute("/terms")({
@@ -9,5 +10,5 @@ export const Route = createFileRoute("/terms")({
 			description: "Beauty Code-ის მომსახურების წესები და პირობები.",
 			path: "/terms",
 		}),
-	component: () => <PolicyPage page="terms" />,
+	component: () => <PolicyPage policy={terms} />,
 });

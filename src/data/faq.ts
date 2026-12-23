@@ -3,7 +3,7 @@ import { site } from "./site.ts";
 /**
  * Shopper questions, answered in plain text so the same copy feeds the page,
  * the FAQPage structured data and /llms.txt. Every fact here comes from
- * policies.json (delivery, returns, terms); update both together.
+ * data/policies/*.json (delivery, returns, terms); update both together.
  */
 export interface FaqItem {
 	question: string;

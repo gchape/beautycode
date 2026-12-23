@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PolicyPage } from "../components/policy.tsx";
+import returns from "../data/policies/returns.json";
 import { seoHead } from "../lib/seo.ts";
 
 export const Route = createFileRoute("/returns")({
@@ -9,5 +10,5 @@ export const Route = createFileRoute("/returns")({
 			description: "პროდუქტის დაბრუნებისა და გაცვლის პირობები.",
 			path: "/returns",
 		}),
-	component: () => <PolicyPage page="returns" />,
+	component: () => <PolicyPage policy={returns} />,
 });

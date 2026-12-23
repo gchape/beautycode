@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PolicyPage } from "../components/policy.tsx";
+import delivery from "../data/policies/delivery.json";
 import { seoHead } from "../lib/seo.ts";
 
 export const Route = createFileRoute("/delivery")({
@@ -9,5 +10,5 @@ export const Route = createFileRoute("/delivery")({
 			description: "შეკვეთის დამუშავებისა და საქართველოში მიწოდების პირობები.",
 			path: "/delivery",
 		}),
-	component: () => <PolicyPage page="delivery" />,
+	component: () => <PolicyPage policy={delivery} />,
 });

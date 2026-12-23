@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { PublicProduct } from "../../data/catalog.ts";
-import policies from "../../data/policies.json";
+import delivery from "../../data/policies/delivery.json";
 import {
 	Accordion,
 	AccordionContent,
@@ -10,7 +10,7 @@ import {
 import { ProductFeatures } from "./product-features.tsx";
 
 // Static policy excerpts: computed once per module, not on every render.
-const deliveryExcerpt = policies.delivery.paragraphs.filter(({ text }) =>
+const deliveryExcerpt = delivery.paragraphs.filter(({ text }) =>
 	/ორი დღის|კურიერთან ნაღდი/.test(text),
 );
 
