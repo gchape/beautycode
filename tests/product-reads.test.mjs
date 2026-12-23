@@ -44,6 +44,19 @@ test("public queries hide internal fields and drafts and filter in SQL", (t) => 
 		),
 	);
 	assert.equal(queryPublicProducts(db, { limit: 2 }).length, 2);
+	const related = queryPublicProducts(db, {
+		excludeSlug: "ipl-epilator",
+		categoryFirst: "ეპილატორები",
+		limit: 4,
+	});
+	assert.equal(related.length, 4);
+	assert.equal(related[0].slug, "premium-ipl-epilator");
+	assert.ok(related.every(({ slug }) => slug !== "ipl-epilator"));
+	assert.ok(
+		queryPublicProducts(db, { excludeCategory: "ეპილატორები" }).every(
+			(p) => p.category_slug !== "ეპილატორები",
+		),
+	);
 	db.prepare("UPDATE products SET status='draft' WHERE id=?").run(product.id);
 	assert.equal(queryProduct(db, product.slug), null);
 	assert.deepEqual(

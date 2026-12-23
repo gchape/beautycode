@@ -35,6 +35,10 @@ interface PublicProductQuery {
 	query?: string;
 	category?: string;
 	slug?: string;
+	excludeSlug?: string;
+	excludeCategory?: string;
+	/** Sorts this category ahead of the rest. */
+	categoryFirst?: string;
 	limit?: number;
 }
 
@@ -42,6 +46,8 @@ function publicProductFilters({
 	query = "",
 	category,
 	slug,
+	excludeSlug,
+	excludeCategory,
 }: PublicProductQuery) {
 	const where = ["p.status='published'"];
 	const params: SQLInputValue[] = [];
@@ -61,6 +67,14 @@ function publicProductFilters({
 		where.push("p.slug=?");
 		params.push(slug);
 	}
+	if (excludeSlug) {
+		where.push("p.slug<>?");
+		params.push(excludeSlug);
+	}
+	if (excludeCategory) {
+		where.push("p.category_slug<>?");
+		params.push(excludeCategory);
+	}
 
 	return { where, params };
 }
@@ -71,7 +85,12 @@ function publicProductRows(
 	options: PublicProductQuery = {},
 ) {
 	const { where, params } = publicProductFilters(options);
-	let sql = `SELECT ${columns} FROM products p JOIN categories c ON c.slug=p.category_slug WHERE ${where.join(" AND ")} ORDER BY p.created_at DESC, p.id DESC`;
+	let sql = `SELECT ${columns} FROM products p JOIN categories c ON c.slug=p.category_slug WHERE ${where.join(" AND ")} ORDER BY `;
+	if (options.categoryFirst) {
+		sql += "p.category_slug=? DESC, ";
+		params.push(options.categoryFirst);
+	}
+	sql += "p.created_at DESC, p.id DESC";
 	if (options.limit) {
 		sql += " LIMIT ?";
 		params.push(options.limit);
