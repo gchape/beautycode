@@ -114,9 +114,9 @@ SQLite triggers keep full-text search synchronized with catalog changes.
 | Location                            | Responsibility                                                          |
 | ----------------------------------- | ----------------------------------------------------------------------- |
 | `src/routes/`                       | Pages, loaders, and HTTP endpoints                                      |
-| `src/components/ui/`                | Shared Tailwind-styled primitives, including Radix dropdowns            |
+| `src/components/ui/`                | Shared primitives on native elements (`dialog`, `details`, `select`)    |
 | `src/server/`                       | Database reads, migrations, snapshots, and S3 backups                   |
-| `src/styles.css`                    | Theme tokens, base styles, and reduced-motion defaults                  |
+| `src/styles.css`, `src/styles/`     | Tokens, base, one file per surface, and motion                          |
 | `migrations/`                       | Versioned SQL schema and initial catalog                                |
 | `scripts/`                          | SQLite backup and restore CLI; `backup.sh` and `deploy.sh` for the host |
 | `infra/terraform/`                  | VPC, EC2 host, instance role, Elastic IP, and S3 backups bucket         |
@@ -124,21 +124,21 @@ SQLite triggers keep full-text search synchronized with catalog changes.
 | `nginx.conf`                        | TLS, proxying, and local image delivery                                 |
 | `tests/`                            | Catalog, backup, search, and SEO checks                                 |
 
-Component styling lives in Tailwind classes. Edit route files rather than generated `src/routeTree.gen.ts`.
+Styles are layered: `tokens.css` and `base.css` first, then one file per surface (`controls`, `layout`, `home`, `catalog`, `product`, `pages`) in the `components` cascade layer. Tailwind utilities on an element always override them. All movement lives in `motion.css`, under `prefers-reduced-motion: no-preference`; scroll effects move things but never hide them, so nothing waits for a scroll to appear. `forced-colors.css` keeps selected states visible in high-contrast modes. Links that look like buttons use `buttonClass()` from `ui/button.tsx`. Edit route files rather than generated `src/routeTree.gen.ts`.
 
 ### Storefront and font loading
 
-The homepage features two epilators from the public catalog, upright captions, and a short image animation that respects reduced-motion preferences. An expandable comparison reads specifications and prices from the same catalog data. Service links, featured products, categories, guidance, and FAQs follow. The hero selection is independent of the six featured products.
+A compact sticky header stays above every page. The homepage opens on a full-width stage showing one featured epilator at a time; picking the other recolours the scene. Every product owns one backdrop colour (`src/lib/product-tone.ts`, colours in `tokens.css`) used in the hero, cards, chooser, category rows, and product page, so product photos should be cutouts with a transparent background: `--studio-light` lights the backdrop and `--product-shadow` follows the cutout's outline. Category rows show a product from each category. The epilator chooser lists both models' specifications side by side from the same catalog data; naming a priority highlights the row that answers it and the better model. Service links, featured products, categories, guidance, and FAQs follow. The hero selection is independent of the six featured products.
 
-The catalog uses two product columns on common phone widths and adapts to a single column for narrow screens or enlarged text. Category shortcuts and native sorting simplify browsing; the optional price limit is applied on form submission. Header search opens and focuses the catalog search field. Product pages put key features and the order button beside the price, with delivery, payment, and product-specific warranty information; mobile pages also show a fixed order bar with space reserved for the chat launcher. Sale prices remain larger than crossed-out original prices in every context.
+The catalog uses two product columns on common phone widths and adapts to a single column for narrow screens or enlarged text. Category shortcuts and native sorting simplify browsing; the optional price limit is applied on form submission. Header search opens and focuses the catalog search field. Category pages with one or two products use larger cards, and every category and product page ends with other products. Product pages set numeric features as large figures (`src/lib/product-facts.ts` reads them from the feature list, so write features as "9 დონე" or "5-წლიანი გარანტია"), put the order button under the price, link to the delivery and return conditions, and explain how ordering by chat works (`src/data/order-steps.ts`, kept in step with the delivery policy); mobile pages also show a fixed order bar, only while the main order button is off screen, with space reserved for the chat launcher. Sale prices remain larger than crossed-out original prices in every context.
 
 The mobile menu closes on browser Back before navigating away, and the header can wrap when text is enlarged. Form controls keep a visible border against the rose and cream surfaces.
 
 Chat buttons show a connecting state and prevent duplicate product messages while an opening request is pending. Chat still starts loading automatically after one second and loads immediately on an earlier click. Customer reviews and demo media should use approved real content; an analytics destination and order-completion integration are needed before reporting conversion data.
 
-The storefront uses self-hosted Mersad WOFF2 files with Georgian, Latin, and lari sign (`₾`) coverage. `src/styles.css` sets the type scale and loads regular (400), medium (500), semibold (600), and bold (700) with `font-display: swap`. Body copy uses regular weight, navigation and controls use medium or semibold, and major headings and current prices use bold.
+The storefront pairs two self-hosted variable fonts: Noto Serif Georgian for headings and Google Sans for everything else, including the lari sign (`₾`). `src/styles/tokens.css` sets the type scale and loads them by script with `font-display: swap`; the root route preloads the three files used above every fold. See [`src/assets/fonts/README.md`](src/assets/fonts/README.md) for subsets and licenses. In the catalog, cards glide to their new places after a filter or sort.
 
-Catalog loaders share TanStack Query keys with a 30-second freshness window. This deduplicates category reads between the root and category routes and reuses intent preloads. Category metadata and products load in parallel.
+Route loaders rely on the router's own cache with a 30-second freshness window, which also reuses intent preloads. Categories are read once by the root route; category and product routes reuse that read while their products load in parallel.
 
 Catalog filters use URL search parameters, and text searches run against SQLite FTS. The Crisp SDK is imported when chat loading starts; featured images below the homepage hero stay lazy.
 
