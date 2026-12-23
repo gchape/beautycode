@@ -69,10 +69,10 @@ function Home() {
 		<>
 			<HomeHero products={epilators} />
 			<FeaturedProducts products={featured} />
-			<CategoryShowcase />
+			<CategoryShowcase products={featured} />
 			<EpilatorComparison products={epilators} />
 			<CustomerReviews summary={reviews} />
-			<BrandStory />
+			<BrandStory products={featured} />
 			<HomeFaq />
 		</>
 	);

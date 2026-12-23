@@ -1,46 +1,76 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import {
+	type Category,
+	coverImage,
+	type PublicProduct,
+} from "../../data/catalog.ts";
+import { productImageProps } from "../../lib/product-images.ts";
+import { productTone } from "../../lib/product-tone.ts";
 import { useCategories } from "../catalog/category-context.tsx";
 import { categoryIcons } from "../category-icons.ts";
-import { SectionHeading } from "./section-heading.tsx";
+import { SectionHeading } from "../layout/section-heading.tsx";
 
-export function CategoryShowcase() {
+/** Each category is shown by one of its own products; `products` supply it. */
+export function CategoryShowcase({ products }: { products: PublicProduct[] }) {
 	const categories = useCategories();
 	if (!categories.length) return null;
 	return (
-		<section className="site-container home-section">
-			<SectionHeading eyebrow="კატეგორიები" title="შეარჩიე კატეგორიით" />
-			<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-				{categories.map((category) => {
-					const Icon = categoryIcons[category.icon];
-					return (
-						<Link
-							key={category.slug}
-							to="/categories/$slug"
-							params={{ slug: category.slug }}
-							className="action-link category-tile"
-						>
-							<div className="mb-5 flex items-center justify-between">
-								<Icon
-									size={30}
-									strokeWidth={1}
-									className="text-brand"
-									aria-hidden="true"
-								/>
-								<ArrowUpRight
-									className="action-arrow"
-									size={20}
-									aria-hidden="true"
-								/>
-							</div>
-							<h3 className="mb-2 text-subheading">{category.name}</h3>
-							<p className="mb-0 flex-1 text-sm text-muted-foreground">
-								{category.description}
-							</p>
-						</Link>
-					);
-				})}
-			</div>
+		<section className="site-container section-block">
+			<SectionHeading title="შეარჩიე კატეგორიით" />
+			<ul className="category-rows">
+				{categories.map((category) => (
+					<li key={category.slug}>
+						<CategoryRow
+							category={category}
+							product={products.find(
+								(product) =>
+									product.category_slug === category.slug &&
+									coverImage(product),
+							)}
+						/>
+					</li>
+				))}
+			</ul>
 		</section>
+	);
+}
+
+function CategoryRow({
+	category,
+	product,
+}: {
+	category: Category;
+	product: PublicProduct | undefined;
+}) {
+	const Icon = categoryIcons[category.icon];
+	return (
+		<Link
+			to="/categories/$slug"
+			params={{ slug: category.slug }}
+			className="category-row action-link"
+			data-tone={product ? productTone(product) : undefined}
+		>
+			<span className="category-row-image">
+				{product ? (
+					<img
+						{...productImageProps(
+							product.images[0].url,
+							"auto, (width < 640px) 5rem, 9rem",
+						)}
+						alt=""
+						width="144"
+						height="144"
+						loading="lazy"
+						decoding="async"
+					/>
+				) : (
+					<Icon strokeWidth={1.25} aria-hidden="true" />
+				)}
+			</span>
+			<h3>{category.name}</h3>
+			<p>{category.description}</p>
+			<ArrowRight className="action-arrow" size={24} aria-hidden="true" />
+		</Link>
 	);
 }

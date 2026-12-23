@@ -1,30 +1,40 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import type { PublicProduct } from "../../data/catalog.ts";
-import { ProductGrid } from "../catalog/product-grid.tsx";
-import { SectionHeading } from "./section-heading.tsx";
+import { productFacts } from "../../lib/product-facts.ts";
+import { ProductCard } from "../catalog/product-card.tsx";
+import { SectionHeading } from "../layout/section-heading.tsx";
 
+const wideImageSizes =
+	"(max-width: 560px) 44vw, (max-width: 800px) 42vw, (width < 1100px) 28vw, 480px";
+
+/** On wide screens the first and last of six products take a double width. */
 export function FeaturedProducts({ products }: { products: PublicProduct[] }) {
+	if (!products.length) return null;
 	return (
-		<section
-			id="featured-products"
-			className="site-container home-section scroll-mt-8"
-		>
+		<section id="featured-products" className="site-container section-block">
 			<SectionHeading
-				eyebrow="რჩეული"
 				title="შერჩეული პროდუქტები"
 				action={
-					<Link
-						className="action-link inline-flex min-h-11 items-center gap-2.5 border-b border-current text-sm hover:text-brand"
-						to="/products"
-						search={{}}
-					>
-						ყველა პროდუქტი{" "}
-						<ArrowRight className="action-arrow" size={17} aria-hidden="true" />
+					<Link className="text-link" to="/products" search={{}}>
+						ყველა პროდუქტი
+						<ArrowRight className="action-arrow" size={16} aria-hidden="true" />
 					</Link>
 				}
 			/>
-			<ProductGrid products={products} prioritizeFirstImage={false} />
+			<div className="product-grid product-grid-lead">
+				{products.map((product, index) => {
+					const wide = index % 5 === 0;
+					return (
+						<ProductCard
+							key={product.id}
+							product={product}
+							imageSizes={wide ? wideImageSizes : undefined}
+							figure={wide ? productFacts(product).figures[0] : undefined}
+						/>
+					);
+				})}
+			</div>
 		</section>
 	);
 }

@@ -1,7 +1,7 @@
 import { ArrowUpRight, Quote, Star } from "lucide-react";
 import { site } from "../../data/site.ts";
 import type { Review, ReviewSummary } from "../../server/facebook-reviews.ts";
-import { SectionHeading } from "./section-heading.tsx";
+import { SectionHeading } from "../layout/section-heading.tsx";
 
 // Not Intl: browsers ship different Georgian locale data than Node, and a
 // "4,8" vs "4.8" difference would break hydration.
@@ -19,19 +19,18 @@ export function CustomerReviews({
 	if (!summary?.reviews.length) return null;
 	return (
 		<section
-			className="site-container home-section"
+			className="site-container section-block"
 			aria-labelledby="reviews-title"
 		>
 			<SectionHeading
 				id="reviews-title"
-				eyebrow="შეფასებები"
 				title="რას ამბობენ მომხმარებლები"
 				action={
 					<a
 						href={site.facebookReviews}
 						target="_blank"
 						rel="noopener noreferrer"
-						className="action-link inline-flex min-h-11 items-center gap-1.5 border-b border-current text-sm font-semibold hover:text-brand"
+						className="text-link"
 					>
 						ყველა შეფასება Facebook-ზე
 						<ArrowUpRight

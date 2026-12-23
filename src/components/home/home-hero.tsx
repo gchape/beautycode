@@ -1,55 +1,177 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Banknote, RotateCcw, Sparkles, Truck } from "lucide-react";
+import { ArrowRight, Banknote, RotateCcw, Truck } from "lucide-react";
+import { useState } from "react";
 import { coverImage, type PublicProduct } from "../../data/catalog.ts";
 import { productImageProps } from "../../lib/product-images.ts";
+import { productTone } from "../../lib/product-tone.ts";
 import { productLinkMotion } from "../../lib/product-transition.ts";
-import { DiscountNote, ProductPrice } from "../catalog/product-price.tsx";
+import { ProductPrice } from "../catalog/product-price.tsx";
 import { ChatButton } from "../contact/chat-button.tsx";
 import { buttonClass } from "../ui/button.tsx";
 
-/** `products` arrive pre-filtered by the home loader (featured epilators). */
+/**
+ * One product at a time on a full-width stage in that product's colour.
+ * `products` arrive pre-filtered by the home loader (featured epilators).
+ */
 export function HomeHero({ products }: { products: PublicProduct[] }) {
 	const showcase = products.filter((product) => coverImage(product));
+	const [selected, setSelected] = useState(0);
+	const active = showcase[selected] ?? showcase[0];
 	return (
-		<section className="home-hero" aria-labelledby="hero-title">
-			<div className="site-container home-hero-inner">
-				<div className="hero-copy home-entrance">
-					<span className="hero-eyebrow">
-						<Sparkles size={14} aria-hidden="true" />
-						სილამაზე იწყება შენით
-					</span>
-					<h1
-						id="hero-title"
-						className="heading-display mt-5 mb-5 max-w-[14ch]"
-					>
-						შენი მოვლა, <span className="text-brand">შენს რიტმში.</span>
+		<>
+			<section
+				className="hero"
+				data-tone={active ? productTone(active) : undefined}
+				aria-labelledby="hero-title"
+			>
+				<div className="site-container hero-layout">
+					<h1 id="hero-title" className="hero-title">
+						შენი მოვლა, <br />
+						შენს რიტმში.
 					</h1>
-					<p className="text-reading mb-8 max-w-[42ch]">
-						სახის, სხეულისა და თმის მოვლის მოწყობილობები. შეარჩიე ის, რაც შენს
-						ყოველდღიურობას უფრო მარტივს გახდის.
-					</p>
-					<div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-						<Link
-							to="/products"
-							search={{}}
-							className={buttonClass({ size: "lg", className: "action-link" })}
-						>
-							ყველა პროდუქტი
-							<ArrowRight
-								className="action-arrow"
-								size={18}
-								aria-hidden="true"
-							/>
-						</Link>
-						<ChatButton variant="outline" size="lg">
-							დაგეხმარებით არჩევანში
-						</ChatButton>
+					{active ? (
+						<div className="hero-stage">
+							{showcase.map((product, index) => (
+								<HeroProduct
+									key={product.id}
+									product={product}
+									active={product === active}
+									priority={index === 0}
+								/>
+							))}
+						</div>
+					) : null}
+					{active ? (
+						<div className="hero-picker">
+							<HeroCaption product={active} />
+							{showcase.length > 1 ? (
+								<HeroPicker
+									products={showcase}
+									active={active}
+									onSelect={setSelected}
+								/>
+							) : null}
+						</div>
+					) : null}
+					<div className="hero-copy">
+						<p>
+							სახის, სხეულისა და თმის მოვლის მოწყობილობები. შეარჩიე ის, რაც შენს
+							ყოველდღიურობას უფრო მარტივს გახდის.
+						</p>
+						<div className="hero-actions">
+							<Link
+								to="/products"
+								search={{}}
+								className={buttonClass({
+									size: "lg",
+									className: "action-link",
+								})}
+							>
+								ყველა პროდუქტი
+								<ArrowRight
+									className="action-arrow"
+									size={18}
+									aria-hidden="true"
+								/>
+							</Link>
+							<ChatButton variant="glass" size="lg">
+								დაგეხმარებით არჩევანში
+							</ChatButton>
+						</div>
 					</div>
-					<HeroPerks />
 				</div>
-				{showcase.length > 0 ? <HeroShowcase products={showcase} /> : null}
+			</section>
+			<HeroPerks />
+		</>
+	);
+}
+
+/** Stacked on the stage; only the active one is visible and reachable. */
+function HeroProduct({
+	product,
+	active,
+	priority,
+}: {
+	product: PublicProduct;
+	active: boolean;
+	priority: boolean;
+}) {
+	const [image] = product.images;
+	return (
+		<Link
+			to="/products/$slug"
+			params={{ slug: product.slug }}
+			className="hero-product"
+			data-active={active}
+			inert={!active}
+			tabIndex={-1}
+			{...productLinkMotion(image.url)}
+		>
+			<div data-product-frame>
+				<img
+					{...productImageProps(
+						image.url,
+						"(max-width: 699px) 90vw, (max-width: 1440px) 52vw, 760px",
+					)}
+					alt={image.alt || product.name}
+					width="760"
+					height="760"
+					fetchPriority={priority ? "high" : "low"}
+					decoding="async"
+				/>
 			</div>
-		</section>
+		</Link>
+	);
+}
+
+function HeroCaption({ product }: { product: PublicProduct }) {
+	return (
+		<Link
+			key={product.id}
+			to="/products/$slug"
+			params={{ slug: product.slug }}
+			className="hero-caption action-link ui-fade-in"
+		>
+			<span className="hero-caption-name">
+				{product.name}
+				<ArrowRight className="action-arrow" size={16} aria-hidden="true" />
+			</span>
+			<ProductPrice product={product} className="m-0" />
+		</Link>
+	);
+}
+
+function HeroPicker({
+	products,
+	active,
+	onSelect,
+}: {
+	products: PublicProduct[];
+	active: PublicProduct;
+	onSelect: (index: number) => void;
+}) {
+	return (
+		<fieldset className="hero-swatches" aria-label="აირჩიე ეპილატორი">
+			{products.map((product, index) => (
+				<button
+					key={product.id}
+					type="button"
+					className="hero-swatch pressable"
+					data-tone={productTone(product)}
+					aria-label={product.name}
+					aria-pressed={product === active}
+					onClick={() => onSelect(index)}
+				>
+					<img
+						{...productImageProps(product.images[0].url, "80px", "thumbnail")}
+						alt=""
+						width="80"
+						height="80"
+						decoding="async"
+					/>
+				</button>
+			))}
+		</fieldset>
 	);
 }
 
@@ -77,7 +199,7 @@ const perks = [
 
 function HeroPerks() {
 	return (
-		<ul className="hero-perks" aria-label="ჩვენი მომსახურება">
+		<ul className="site-container hero-perks" aria-label="ჩვენი მომსახურება">
 			{perks.map(({ icon: Icon, title, detail, to }) => (
 				<li key={title}>
 					<Link to={to} className="hero-perk">
@@ -90,63 +212,5 @@ function HeroPerks() {
 				</li>
 			))}
 		</ul>
-	);
-}
-
-/** Both lead products at equal size, staggered, each fully visible. */
-function HeroShowcase({ products }: { products: PublicProduct[] }) {
-	return (
-		<ul className="hero-showcase" aria-label="რჩეული ეპილატორები">
-			{products.map((product, index) => (
-				<li key={product.id} className="hero-showcase-item">
-					<HeroProduct product={product} priority={index === 0} />
-				</li>
-			))}
-		</ul>
-	);
-}
-
-function HeroProduct({
-	product,
-	priority,
-}: {
-	product: PublicProduct;
-	priority: boolean;
-}) {
-	const [image] = product.images;
-	return (
-		<Link
-			to="/products/$slug"
-			params={{ slug: product.slug }}
-			className="action-link product-image-link hero-product"
-			{...productLinkMotion(image.url)}
-		>
-			<div className="hero-arch" data-product-frame>
-				<img
-					className="product-image"
-					{...productImageProps(image.url, "(max-width: 640px) 44vw, 260px")}
-					alt={image.alt || product.name}
-					width="260"
-					height="260"
-					loading={priority ? "eager" : "lazy"}
-					fetchPriority={priority ? "high" : undefined}
-					decoding="async"
-				/>
-			</div>
-			<div className="mt-3.5">
-				<DiscountNote product={product} className="mb-0.5" />
-				<span className="block text-sm font-semibold leading-snug sm:text-body">
-					{product.name}
-				</span>
-				<div className="mt-1 flex items-center justify-between gap-2">
-					<ProductPrice product={product} className="m-0 text-subheading" />
-					<ArrowRight
-						className="action-arrow shrink-0 text-brand max-sm:hidden"
-						size={17}
-						aria-hidden="true"
-					/>
-				</div>
-			</div>
-		</Link>
 	);
 }
