@@ -63,7 +63,7 @@ function ChatErrorAlert({ onDismiss }: { onDismiss: () => void }) {
 			</p>
 			<div className="flex flex-wrap items-center justify-between gap-3 text-sm">
 				<a
-					className="font-medium underline underline-offset-4"
+					className="font-semibold underline underline-offset-4"
 					href={`tel:${site.phone.e164}`}
 				>
 					{site.phone.display}

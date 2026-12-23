@@ -6,53 +6,43 @@ import { MobileMenu } from "./mobile-menu.tsx";
 export function SiteHeader() {
 	const categories = useCategories();
 	return (
-		<header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-5 max-[560px]:gap-x-2 max-[560px]:py-3 site-container">
-			<Link
-				to="/"
-				className="flex min-w-0 w-fit items-center gap-2.25 max-[360px]:gap-1.5"
-				aria-label="Beauty Code, მთავარი"
-			>
-				<img
-					className="size-17 shrink-0 object-cover mix-blend-multiply max-[1100px]:size-13.75 max-[560px]:size-10 max-[360px]:size-9"
-					src="/logo-136.webp"
-					srcSet="/logo-68.webp 68w, /logo-136.webp 136w, /logo-204.webp 204w"
-					sizes="(max-width: 360px) 2.25rem, (max-width: 560px) 2.5rem, (max-width: 1100px) 3.4375rem, 4.25rem"
-					alt="Beauty Code"
-					width="68"
-					height="68"
-				/>
-				<span className="min-w-0 text-caption font-bold tracking-[0.12em] sm:text-base">
-					BEAUTY CODE
-					<small className="mt-1 block text-caption font-normal tracking-normal text-muted-foreground">
-						სილამაზე შენებურად
-					</small>
-				</span>
-			</Link>
-			<nav
-				className="site-navigation order-last mt-2 flex w-full flex-wrap items-center justify-center gap-x-6 gap-y-1 border-t border-border pt-3 text-sm leading-relaxed max-[1100px]:hidden"
-				aria-label="მთავარი ნავიგაცია"
-			>
-				<Link
-					to="/products"
-					activeOptions={{ exact: true, includeSearch: false }}
-					search={{}}
-				>
-					ყველა პროდუქტი
+		<header className="site-header">
+			<div className="site-container site-header-row">
+				<Link to="/" className="site-logo" aria-label="Beauty Code, მთავარი">
+					<img
+						src="/logo-136.webp"
+						srcSet="/logo-68.webp 68w, /logo-136.webp 136w"
+						sizes="2.75rem"
+						alt=""
+						width="44"
+						height="44"
+					/>
+					Beauty Code
 				</Link>
-				{categories.map((c) => (
-					<Link key={c.slug} to="/categories/$slug" params={{ slug: c.slug }}>
-						{c.name}
+				<nav className="site-navigation" aria-label="მთავარი ნავიგაცია">
+					<Link
+						to="/products"
+						activeOptions={{ exact: true, includeSearch: false }}
+						search={{}}
+					>
+						ყველა პროდუქტი
 					</Link>
-				))}
-			</nav>
-			<div className="ml-auto flex shrink-0 items-center gap-3 max-[560px]:gap-0">
-				<ChatButton
-					variant="outline"
-					className="min-h-10 rounded-full px-5 py-2 max-[1100px]:px-3.5 max-[560px]:hidden"
-				>
-					მოგვწერე
-				</ChatButton>
-				<MobileMenu />
+					{categories.map(({ slug, name }) => (
+						<Link key={slug} to="/categories/$slug" params={{ slug }}>
+							{name}
+						</Link>
+					))}
+				</nav>
+				<div className="flex shrink-0 items-center gap-2">
+					<ChatButton
+						variant="outline"
+						size="compact"
+						className="max-[560px]:hidden"
+					>
+						მოგვწერე
+					</ChatButton>
+					<MobileMenu />
+				</div>
 			</div>
 		</header>
 	);

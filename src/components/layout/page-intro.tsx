@@ -1,26 +1,21 @@
-/** Shared page heading block: eyebrow, serif title, optional lede and meta. */
+/** Shared page heading block: title, optional lede and meta line. */
 export function PageIntro({
-	eyebrow,
 	title,
 	description,
 	meta,
 }: {
-	eyebrow?: string;
 	title: string;
 	description?: string;
 	meta?: string;
 }) {
 	return (
 		<header className="page-intro">
-			{eyebrow ? <span className="text-eyebrow block">{eyebrow}</span> : null}
-			<h1 className="heading-title mt-2 mb-0">{title}</h1>
+			<h1 className="heading-title m-0">{title}</h1>
 			{description ? (
 				<p className="text-reading mt-3 mb-0">{description}</p>
 			) : null}
 			{meta ? (
-				<span className="mt-5 block text-caption text-muted-foreground">
-					{meta}
-				</span>
+				<p className="mt-4 mb-0 text-caption text-muted-foreground">{meta}</p>
 			) : null}
 		</header>
 	);

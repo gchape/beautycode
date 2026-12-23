@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { ChatProvider } from "./contact/contact-context.tsx";
 import { SiteFooter } from "./layout/site-footer.tsx";
@@ -8,17 +7,11 @@ import { SiteHeader } from "./layout/site-header.tsx";
 export function Storefront({ children }: { children: ReactNode }) {
 	return (
 		<ChatProvider>
-			<Link
-				to="/delivery"
-				className="flex min-h-9 items-center justify-center gap-1.5 border-b border-border px-4 py-1.5 text-caption font-semibold text-muted-foreground hover:text-brand"
-			>
-				უფასო მიწოდება მთელ საქართველოში
-				<ArrowUpRight
-					size={13}
-					className="max-[360px]:hidden"
-					aria-hidden="true"
-				/>
-			</Link>
+			<aside aria-label="მიწოდება">
+				<Link to="/delivery" className="announcement">
+					უფასო მიწოდება მთელ საქართველოში
+				</Link>
+			</aside>
 			<SiteHeader />
 			<main id="main" tabIndex={-1}>
 				{children}

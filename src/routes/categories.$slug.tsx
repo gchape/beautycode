@@ -45,7 +45,6 @@ export const Route = createFileRoute("/categories/$slug")({
 			<section className="site-container page-section">
 				<Breadcrumb title={category.name} />
 				<PageIntro
-					eyebrow="Beauty Code-ის კოლექცია"
 					title={category.name}
 					description={category.description}
 					meta={`${products.length} პროდუქტი`}
