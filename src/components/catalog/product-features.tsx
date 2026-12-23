@@ -1,16 +1,26 @@
-export function ProductFeatures({ features }: { features: string[] }) {
-	if (!features.length) return null;
+import { Check } from "lucide-react";
+import type { ProductDetail } from "../../lib/product-facts.ts";
+
+/** Everything that is not a number. Modes carry the code shown on the device. */
+export function ProductFeatures({ details }: { details: ProductDetail[] }) {
+	if (!details.length) return null;
 	return (
-		<section
-			className="mb-7 [&_ul]:list-disc [&_ul]:pl-5.5 [&_ul]:text-body [&_ul]:leading-relaxed [&_ul]:text-muted-foreground [&_li+li]:mt-2"
-			aria-label="მახასიათებლები"
-		>
-			<h2 className="mt-8 mb-3 text-subheading">მახასიათებლები</h2>
-			<ul>
-				{features.map((feature) => (
-					<li key={feature}>{feature}</li>
+		<>
+			<h2>მახასიათებლები</h2>
+			<ul className="product-features">
+				{details.map(({ code, text }) => (
+					<li key={code ?? text}>
+						{code ? (
+							<span className="product-mode">{code}</span>
+						) : (
+							<span className="product-check">
+								<Check size={14} strokeWidth={2.5} aria-hidden="true" />
+							</span>
+						)}
+						{text}
+					</li>
 				))}
 			</ul>
-		</section>
+		</>
 	);
 }

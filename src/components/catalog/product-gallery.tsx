@@ -28,7 +28,7 @@ export function ProductGallery({ product }: { product: PublicProduct }) {
 	return (
 		<div className="product-gallery">
 			<div
-				className="relative grid aspect-square place-items-center overflow-hidden rounded-2xl surface-image [&_img]:size-full [&_img]:object-contain [&_img]:p-6 [&_img]:mix-blend-multiply"
+				className="relative grid aspect-square place-items-center overflow-hidden rounded-3xl surface-image [&_img]:size-full [&_img]:object-contain [&_img]:p-[8%]"
 				data-product-frame
 				style={{ viewTransitionName: productImageTransition }}
 			>
@@ -88,16 +88,16 @@ export function ProductGallery({ product }: { product: PublicProduct }) {
 					}}
 				/>
 			) : null}
-			<p
-				role="status"
-				className="mt-2 mb-0 min-h-6 text-sm text-muted-foreground"
-			>
-				{switchFailed
-					? "სურათი ვერ ჩაიტვირთა. სცადე ხელახლა."
-					: images.length > 1
-						? `სურათი ${displayed + 1} / ${images.length}`
-						: ""}
-			</p>
+			{images.length > 1 ? (
+				<p
+					role="status"
+					className="mt-2 mb-0 min-h-6 text-sm text-muted-foreground"
+				>
+					{switchFailed
+						? "სურათი ვერ ჩაიტვირთა. სცადე ხელახლა."
+						: `სურათი ${displayed + 1} / ${images.length}`}
+				</p>
+			) : null}
 		</div>
 	);
 }
@@ -144,7 +144,7 @@ function GalleryThumbnails({
 					aria-label={`სურათი ${index + 1}`}
 					aria-pressed={selected === index}
 					onClick={() => onSelect(index)}
-					className="gallery-thumb"
+					className="gallery-thumb pressable"
 				>
 					<img
 						{...productImageProps(image.url, "80px", "thumbnail")}

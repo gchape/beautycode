@@ -1,6 +1,8 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Breadcrumb } from "../components/breadcrumb.tsx";
+import { CategoryTabs } from "../components/catalog/category-tabs.tsx";
 import { ProductGrid } from "../components/catalog/product-grid.tsx";
+import { ProductSuggestions } from "../components/catalog/product-suggestions.tsx";
 import { PageIntro } from "../components/layout/page-intro.tsx";
 import { breadcrumbData, categoryPath, seoHead } from "../lib/seo.ts";
 import { getProductsByCategory } from "../server/catalog.ts";
@@ -12,7 +14,7 @@ export const Route = createFileRoute("/categories/$slug")({
 		abortController: { signal },
 	}) => {
 		// The root route already loads every category; reuse that read.
-		const [root, products] = await Promise.all([
+		const [root, { products, others }] = await Promise.all([
 			parentMatchPromise,
 			getProductsByCategory({ data: { slug }, signal }),
 		]);
@@ -21,6 +23,7 @@ export const Route = createFileRoute("/categories/$slug")({
 		return {
 			category,
 			products,
+			others,
 		};
 	},
 	head: ({ loaderData }) =>
@@ -39,19 +42,23 @@ export const Route = createFileRoute("/categories/$slug")({
 					]),
 				})
 			: {},
-	component: () => {
-		const { category, products } = Route.useLoaderData();
-		return (
-			<section className="site-container page-section">
-				<Breadcrumb title={category.name} />
-				<PageIntro
-					title={category.name}
-					description={category.description}
-					meta={`${products.length} პროდუქტი`}
-				/>
-				<h2 className="sr-only">პროდუქტების სია</h2>
-				<ProductGrid products={products} />
-			</section>
-		);
-	},
+	component: CategoryPage,
 });
+
+function CategoryPage() {
+	const { category, products, others } = Route.useLoaderData();
+	return (
+		<section className="site-container page-section">
+			<Breadcrumb title={category.name} />
+			<PageIntro
+				title={category.name}
+				description={category.description}
+				meta={`${products.length} პროდუქტი`}
+			/>
+			<CategoryTabs />
+			<h2 className="sr-only">პროდუქტების სია</h2>
+			<ProductGrid products={products} roomy={products.length < 3} />
+			<ProductSuggestions title="სხვა მოწყობილობები" products={others} />
+		</section>
+	);
+}

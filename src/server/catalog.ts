@@ -3,6 +3,8 @@ import { z } from "zod";
 import { epilatorCategory } from "../data/catalog.ts";
 
 const slugInput = z.object({ slug: z.string().min(1).max(200) });
+/** One row of suggestions on desktop, two on phones. */
+const suggestionCount = 4;
 const searchInput = z.object({ query: z.string().max(200).optional() });
 
 async function products() {
@@ -20,15 +22,33 @@ export const getProducts = createServerFn({ method: "GET" })
 	.validator(searchInput)
 	.handler(async ({ data }) => (await products()).list({ query: data.query }));
 
+/** The product and what to look at next: its own category first. */
 export const getProduct = createServerFn({ method: "GET" })
 	.validator(slugInput)
-	.handler(async ({ data }) => (await products()).one(data.slug));
+	.handler(async ({ data }) => {
+		const catalog = await products();
+		const product = catalog.one(data.slug);
+		if (!product) return null;
+		const related = catalog.list({
+			excludeSlug: product.slug,
+			categoryFirst: product.category_slug,
+			limit: suggestionCount,
+		});
+		return { product, related };
+	});
 
 export const getProductsByCategory = createServerFn({ method: "GET" })
 	.validator(slugInput)
-	.handler(async ({ data }) =>
-		(await products()).list({ category: data.slug }),
-	);
+	.handler(async ({ data }) => {
+		const catalog = await products();
+		return {
+			products: catalog.list({ category: data.slug }),
+			others: catalog.list({
+				excludeCategory: data.slug,
+				limit: suggestionCount,
+			}),
+		};
+	});
 
 export const getHomeProducts = createServerFn({ method: "GET" }).handler(
 	async () => {

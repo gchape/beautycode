@@ -1,9 +1,4 @@
-import {
-	discountPercent,
-	finalPrice,
-	money,
-	type PublicProduct,
-} from "../../data/catalog.ts";
+import { finalPrice, money, type PublicProduct } from "../../data/catalog.ts";
 import { cn } from "../../lib/utils.ts";
 
 export function ProductPrice({
@@ -31,30 +26,5 @@ export function ProductPrice({
 				</del>
 			) : null}
 		</p>
-	);
-}
-
-/**
- * Quiet discount line set above a product name ("−47% ფასდაკლება"). Used
- * where a badge on the photo would cover the product.
- */
-export function DiscountNote({
-	product,
-	className,
-}: {
-	product: PublicProduct;
-	className?: string;
-}) {
-	const percent = discountPercent(product);
-	if (percent <= 0) return null;
-	return (
-		<span
-			className={cn(
-				"block text-caption font-semibold tabular-nums text-brand",
-				className,
-			)}
-		>
-			−{percent}% ფასდაკლება
-		</span>
 	);
 }

@@ -1,10 +1,15 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { useRef } from "react";
 import { Breadcrumb, Crumb } from "../components/breadcrumb.tsx";
+import { OrderSteps } from "../components/catalog/order-steps.tsx";
 import { ProductGallery } from "../components/catalog/product-gallery.tsx";
 import { ProductInformation } from "../components/catalog/product-information.tsx";
 import { ProductPurchaseBar } from "../components/catalog/product-purchase-bar.tsx";
+import { ProductSuggestions } from "../components/catalog/product-suggestions.tsx";
 import { ProductSummary } from "../components/catalog/product-summary.tsx";
 import { coverImage } from "../data/catalog.ts";
+import { productFacts } from "../lib/product-facts.ts";
+import { productTone } from "../lib/product-tone.ts";
 import {
 	breadcrumbData,
 	categoryPath,
@@ -21,15 +26,16 @@ export const Route = createFileRoute("/products/$slug")({
 		abortController: { signal },
 	}) => {
 		// The root route already loads every category; reuse that read.
-		const [root, product] = await Promise.all([
+		const [root, result] = await Promise.all([
 			parentMatchPromise,
 			getProduct({ data: { slug }, signal }),
 		]);
-		if (!product) throw notFound();
+		if (!result) throw notFound();
+		const { product, related } = result;
 		const category = root.loaderData?.find(
 			(c) => c.slug === product.category_slug,
 		);
-		return { product, category };
+		return { product, related, category };
 	},
 	head: ({ loaderData }) => {
 		if (!loaderData) return {};
@@ -56,7 +62,9 @@ export const Route = createFileRoute("/products/$slug")({
 });
 
 function ProductPage() {
-	const { product, category } = Route.useLoaderData();
+	const { product, related, category } = Route.useLoaderData();
+	const { figures, details } = productFacts(product);
+	const orderButton = useRef<HTMLDivElement>(null);
 	return (
 		<section className="site-container page-section">
 			<Breadcrumb title={product.name}>
@@ -72,14 +80,25 @@ function ProductPage() {
 					)}
 				</Crumb>
 			</Breadcrumb>
-			<div className="product-layout">
+			<div className="product-layout" data-tone={productTone(product)}>
 				<ProductGallery key={product.id} product={product} />
 				<div className="min-w-0">
-					<ProductSummary product={product} category={category} />
-					<ProductInformation product={product} />
+					<ProductSummary
+						product={product}
+						category={category}
+						figures={figures}
+						orderButton={orderButton}
+					/>
+					<ProductInformation details={details} />
 				</div>
 			</div>
-			<ProductPurchaseBar product={product} />
+			<OrderSteps />
+			<ProductSuggestions title="სხვა მოწყობილობები" products={related} />
+			<ProductPurchaseBar
+				key={product.id}
+				product={product}
+				orderButton={orderButton}
+			/>
 		</section>
 	);
 }
