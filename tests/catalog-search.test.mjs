@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
 	catalogSearchSchema,
 	filterProducts,
+	parseCatalogSearch,
 } from "../src/lib/catalog-search.ts";
 
 const products = [
@@ -69,4 +70,12 @@ test("catalog price range is inclusive at both ends", () => {
 		[3, 2],
 	);
 	assert.equal(catalogSearchSchema.safeParse({ min: -1 }).success, false);
+});
+
+test("malformed catalog links fall back to the unfiltered catalog", () => {
+	assert.deepEqual(parseCatalogSearch({ sort: "invalid" }), {});
+	assert.deepEqual(parseCatalogSearch({ q: "ეპილატორი", max: 200 }), {
+		q: "ეპილატორი",
+		max: 200,
+	});
 });

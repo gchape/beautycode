@@ -1,16 +1,25 @@
-import { z } from "zod";
+import * as z from "zod/mini";
 import { finalPrice, type PublicProduct } from "../data/catalog.ts";
 
+// zod/mini: this schema validates the URL in the browser, so size matters.
+const price = z.optional(z.number().check(z.nonnegative()));
+
 export const catalogSearchSchema = z.object({
-	q: z.string().max(200).optional(),
-	category: z.string().optional(),
-	discount: z.boolean().optional(),
-	min: z.number().nonnegative().optional(),
-	max: z.number().nonnegative().optional(),
-	sort: z.enum(["newest", "price-asc", "price-desc"]).optional(),
+	q: z.optional(z.string().check(z.maxLength(200))),
+	category: z.optional(z.string()),
+	discount: z.optional(z.boolean()),
+	min: price,
+	max: price,
+	sort: z.optional(z.enum(["newest", "price-asc", "price-desc"])),
 });
 
 export type CatalogSearch = z.infer<typeof catalogSearchSchema>;
+
+/** URL input: a malformed link opens the plain catalog, not an error page. */
+export function parseCatalogSearch(search: unknown): CatalogSearch {
+	const result = catalogSearchSchema.safeParse(search);
+	return result.success ? result.data : {};
+}
 
 type Compare = (a: PublicProduct, b: PublicProduct) => number;
 

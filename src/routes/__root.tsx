@@ -1,51 +1,44 @@
-import type { QueryClient } from "@tanstack/react-query";
-import {
-	createRootRouteWithContext,
-	HeadContent,
-	Scripts,
-} from "@tanstack/react-router";
+import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { CategoryProvider } from "../components/catalog/category-context.tsx";
 import { ErrorPage, NotFoundPage } from "../components/status-page.tsx";
 import { Storefront } from "../components/storefront.tsx";
-import { categoriesQuery } from "../lib/catalog-queries.ts";
+import { getCategories } from "../server/catalog.ts";
 import appCss from "../styles.css?url";
 
-export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
-	{
-		loader: ({ context }) => context.queryClient.fetchQuery(categoriesQuery),
-		head: () => ({
-			meta: [
-				{ charSet: "utf-8" },
-				{ name: "viewport", content: "width=device-width, initial-scale=1" },
-				{ title: "Beauty Code | სილამაზე შენებურად" },
-				{
-					name: "description",
-					content:
-						"ეპილატორები, სახის, თმისა და პირის ღრუს მოვლის მოწყობილობები. Beauty Code. უფასო მიწოდება მთელ საქართველოში.",
-				},
-			],
-			links: [
-				{ rel: "stylesheet", href: appCss },
-				{ rel: "icon", href: "/favicon.ico", sizes: "16x16 32x32 48x48" },
-				{
-					rel: "icon",
-					type: "image/png",
-					href: "/favicon.png",
-					sizes: "256x256",
-				},
-				{
-					rel: "apple-touch-icon",
-					href: "/apple-touch-icon.png",
-					sizes: "180x180",
-				},
-			],
-		}),
-		shellComponent: RootDocument,
+export const Route = createRootRoute({
+	loader: ({ abortController: { signal } }) => getCategories({ signal }),
+	head: () => ({
+		meta: [
+			{ charSet: "utf-8" },
+			{ name: "viewport", content: "width=device-width, initial-scale=1" },
+			{ title: "Beauty Code | სილამაზე შენებურად" },
+			{
+				name: "description",
+				content:
+					"ეპილატორები, სახის, თმისა და პირის ღრუს მოვლის მოწყობილობები. Beauty Code. უფასო მიწოდება მთელ საქართველოში.",
+			},
+		],
+		links: [
+			{ rel: "stylesheet", href: appCss },
+			{ rel: "icon", href: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+			{
+				rel: "icon",
+				type: "image/png",
+				href: "/favicon.png",
+				sizes: "256x256",
+			},
+			{
+				rel: "apple-touch-icon",
+				href: "/apple-touch-icon.png",
+				sizes: "180x180",
+			},
+		],
+	}),
+	shellComponent: RootDocument,
 
-		notFoundComponent: NotFoundPage,
-		errorComponent: ErrorPage,
-	},
-);
+	notFoundComponent: NotFoundPage,
+	errorComponent: ErrorPage,
+});
 
 function RootDocument({ children }: { children: React.ReactNode }) {
 	const categories = Route.useLoaderData() ?? [];

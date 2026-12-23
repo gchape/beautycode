@@ -3,15 +3,15 @@ import { Breadcrumb } from "../components/breadcrumb.tsx";
 import { CatalogProvider } from "../components/catalog/catalog-state.tsx";
 import { CatalogView } from "../components/catalog/catalog-view.tsx";
 import { PageIntro } from "../components/layout/page-intro.tsx";
-import { productsQuery } from "../lib/catalog-queries.ts";
-import { catalogSearchSchema } from "../lib/catalog-search.ts";
+import { parseCatalogSearch } from "../lib/catalog-search.ts";
 import { seoHead } from "../lib/seo.ts";
+import { getProducts } from "../server/catalog.ts";
 
 export const Route = createFileRoute("/products/")({
-	validateSearch: catalogSearchSchema,
+	validateSearch: parseCatalogSearch,
 	loaderDeps: ({ search }) => ({ q: search.q }),
-	loader: ({ deps, context }) =>
-		context.queryClient.fetchQuery(productsQuery(deps.q)),
+	loader: ({ deps, abortController: { signal } }) =>
+		getProducts({ data: { query: deps.q }, signal }),
 	head: ({ match }) =>
 		seoHead({
 			title: "ყველა პროდუქტი",

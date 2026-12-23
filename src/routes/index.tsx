@@ -8,15 +8,16 @@ import { HomeFaq } from "../components/home/home-faq.tsx";
 import { HomeHero } from "../components/home/home-hero.tsx";
 import { faq } from "../data/faq.ts";
 import { site } from "../data/site.ts";
-import { homeProductsQuery, reviewsQuery } from "../lib/catalog-queries.ts";
 import { absoluteUrl, faqData, seoHead } from "../lib/seo.ts";
+import { getHomeProducts } from "../server/catalog.ts";
+import { getReviews } from "../server/reviews.ts";
 
 export const Route = createFileRoute("/")({
 	// Reviews load beside the catalog; they resolve to null on any failure.
-	loader: async ({ context }) => {
+	loader: async ({ abortController: { signal } }) => {
 		const [products, reviews] = await Promise.all([
-			context.queryClient.fetchQuery(homeProductsQuery),
-			context.queryClient.fetchQuery(reviewsQuery),
+			getHomeProducts({ signal }),
+			getReviews({ signal }),
 		]);
 		return { ...products, reviews };
 	},

@@ -1,17 +1,16 @@
-import { createRouter as createTanStackRouter } from "@tanstack/react-router";
-import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
-import { getContext } from "./integrations/tanstack-query/root-provider.tsx";
+import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen.ts";
 
-export function getRouter() {
-	const context = getContext();
+/** How long loader data (visited or preloaded) is served without a refetch. */
+const freshForMs = 30_000;
 
-	const router = createTanStackRouter({
+export function getRouter() {
+	return createRouter({
 		routeTree,
-		context,
 		scrollRestoration: true,
 		defaultPreload: "intent",
-		defaultPreloadStaleTime: 0,
+		defaultStaleTime: freshForMs,
+		defaultPreloadStaleTime: freshForMs,
 		// Selectors returning equal-by-value objects keep their identity, so
 		// components subscribed to a slice re-render only when it changes.
 		defaultStructuralSharing: true,
@@ -23,10 +22,6 @@ export function getRouter() {
 					: false,
 		},
 	});
-
-	setupRouterSsrQueryIntegration({ router, queryClient: context.queryClient });
-
-	return router;
 }
 
 declare module "@tanstack/react-router" {

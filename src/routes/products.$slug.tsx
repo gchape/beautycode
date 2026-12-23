@@ -5,7 +5,6 @@ import { ProductInformation } from "../components/catalog/product-information.ts
 import { ProductPurchaseBar } from "../components/catalog/product-purchase-bar.tsx";
 import { ProductSummary } from "../components/catalog/product-summary.tsx";
 import { coverImage } from "../data/catalog.ts";
-import { categoriesQuery, productQuery } from "../lib/catalog-queries.ts";
 import {
 	breadcrumbData,
 	categoryPath,
@@ -13,16 +12,23 @@ import {
 	productPath,
 	seoHead,
 } from "../lib/seo.ts";
+import { getProduct } from "../server/catalog.ts";
 
 export const Route = createFileRoute("/products/$slug")({
-	loader: async ({ params, context }) => {
-		// Independent reads: start both before awaiting either.
-		const [product, categories] = await Promise.all([
-			context.queryClient.fetchQuery(productQuery(params.slug)),
-			context.queryClient.fetchQuery(categoriesQuery),
+	loader: async ({
+		params: { slug },
+		parentMatchPromise,
+		abortController: { signal },
+	}) => {
+		// The root route already loads every category; reuse that read.
+		const [root, product] = await Promise.all([
+			parentMatchPromise,
+			getProduct({ data: { slug }, signal }),
 		]);
 		if (!product) throw notFound();
-		const category = categories.find((c) => c.slug === product.category_slug);
+		const category = root.loaderData?.find(
+			(c) => c.slug === product.category_slug,
+		);
 		return { product, category };
 	},
 	head: ({ loaderData }) => {
