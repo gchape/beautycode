@@ -7,7 +7,7 @@ import { productImageProps } from "./product-images.ts";
  * The router already wraps storefront navigations in a view transition (see
  * router.tsx). Giving the clicked image frame and the product page's main
  * frame the same view-transition-name makes the browser morph one into the
- * other; the motion itself lives in animation.css.
+ * other; the motion itself lives in motion.css.
  *
  * Only the clicked frame is named, at click time: the same product can be on
  * a page several times (hero, featured, comparison), and duplicate names
@@ -17,7 +17,7 @@ export const productImageTransition = "product-image";
 
 /** Matches the main image on the product page, so warming hits its cache. */
 export const gallerySizes =
-	"(max-width: 639px) calc(100vw - 80px), (max-width: 800px) calc(100vw - 96px), (max-width: 1099px) calc((100vw - 96px) / 2 - 48px), (max-width: 1319px) calc((100vw - 128px) / 2 - 48px), 548px";
+	"(max-width: 800px) 84vw, (max-width: 1439px) 46vw, 620px";
 
 const FRAME = "[data-product-frame]";
 const warmed = new Set<string>();

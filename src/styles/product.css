@@ -1,0 +1,240 @@
+/* Product page. */
+
+.product-layout {
+	/* A pale wash of the product's own tone ties the column to the photo. */
+	--tone-wash: color-mix(in oklab, var(--surface-image) 34%, var(--background));
+	display: grid;
+	gap: 1.5rem clamp(2rem, 5vw, 4.5rem);
+}
+.product-gallery {
+	min-width: 0;
+}
+@media (min-width: 801px) {
+	.product-layout {
+		grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+	}
+	.product-gallery {
+		position: sticky;
+		top: calc(var(--header-height) + 1.5rem);
+		align-self: start;
+	}
+}
+.product-summary h1 {
+	margin-block: 0.5rem 1rem;
+}
+.product-eyebrow {
+	color: var(--brand);
+	font-size: var(--type-caption);
+	font-weight: 600;
+}
+
+/* The specs that are numbers, one hairline apart. A single one sits inline. */
+.product-summary {
+	container-type: inline-size;
+}
+.product-figures {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(6rem, 45%), 1fr));
+	gap: 1.25rem 0.75rem;
+	margin: 0 0 1.75rem;
+	> div {
+		display: flex;
+		flex-direction: column-reverse;
+		justify-content: flex-end;
+		padding-inline-start: 0.875rem;
+		border-inline-start: 1px solid var(--border-strong);
+	}
+	dt {
+		color: var(--muted-foreground);
+		font-size: var(--type-caption);
+		line-height: 1.4;
+	}
+	dd {
+		margin: 0;
+		font-family: var(--font-display);
+		font-size: clamp(1.375rem, 5.4cqi, 1.875rem);
+		font-weight: 500;
+		line-height: 1.25;
+		white-space: nowrap;
+	}
+}
+
+/* Four figures are two and two until there is room for one line. */
+.product-figures:has(> :nth-child(4)) {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	@container (width >= 34rem) {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+
+/* Delivery, payment, returns */
+.trust-list {
+	margin: 1.5rem 0 0;
+	padding: 0.5rem;
+	border-radius: 1.25rem;
+	background: var(--tone-wash);
+	font-size: var(--type-caption);
+	list-style: none;
+}
+.trust-link {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.75rem;
+	padding: 0.625rem 0.75rem;
+	border-radius: 0.875rem;
+}
+.trust-link > svg {
+	flex-shrink: 0;
+	margin-top: 0.125rem;
+	color: var(--brand);
+}
+@media (hover: hover) {
+	a.trust-link:hover {
+		background: rgb(255 252 250 / 0.6);
+	}
+}
+
+.product-information {
+	margin-top: 2.5rem;
+}
+.product-information > h2 {
+	margin-block: 2rem 0.75rem;
+	font-size: var(--type-subheading);
+}
+.product-features {
+	display: grid;
+	gap: 0.625rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	> li {
+		display: grid;
+		grid-template-columns: 2.75rem minmax(0, 1fr);
+		align-items: center;
+		gap: 0.75rem;
+	}
+}
+/* The mode's name exactly as the device shows it. */
+.product-mode,
+.product-check {
+	display: grid;
+	height: 1.75rem;
+	place-items: center;
+	border-radius: 999px;
+	background: var(--tone-wash);
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+}
+
+/* ---------- How ordering works ---------- */
+.order-steps {
+	display: grid;
+	gap: 1.5rem clamp(1.5rem, 4vw, 3.5rem);
+	margin: 0;
+	padding: 0;
+	counter-reset: step;
+	list-style: none;
+	> li {
+		display: grid;
+		grid-template-columns: 2.5rem minmax(0, 1fr);
+		align-content: start;
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--border);
+		counter-increment: step;
+	}
+	> li::before {
+		grid-row: span 2;
+		color: var(--brand);
+		font-family: var(--font-display);
+		font-size: 1.75rem;
+		line-height: 1;
+		content: counter(step) / "";
+	}
+	h3 {
+		margin: 0 0 0.375rem;
+		font-size: var(--type-body);
+	}
+	p {
+		max-width: 44ch;
+		margin: 0;
+		color: var(--muted-foreground);
+		font-size: var(--type-caption);
+		line-height: var(--type-leading-reading);
+		text-wrap: pretty;
+	}
+}
+@media (min-width: 801px) {
+	.order-steps {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+/* ---------- Order bar (phones) ----------
+   Slides in only while the main order button is off screen. */
+.product-purchase-bar {
+	position: fixed;
+	z-index: 30;
+	inset: auto 0 0;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	/* The right side stays clear for the chat launcher. */
+	padding: 0.75rem 5.5rem max(0.75rem, env(safe-area-inset-bottom)) 1rem;
+	border-top: 1px solid var(--border);
+	background: rgb(255 252 250 / 0.92);
+	backdrop-filter: blur(16px) saturate(1.5);
+}
+/* Old price under the new one: both fit beside the button at 320px. */
+.product-purchase-bar > p {
+	flex-direction: column;
+	line-height: 1.25;
+}
+.product-purchase-bar[data-hidden="true"] {
+	visibility: hidden;
+	translate: 0 100%;
+}
+@media (min-width: 801px) {
+	.product-purchase-bar {
+		display: none;
+	}
+}
+@media (max-width: 800px) {
+	body:has(.product-purchase-bar) .site-footer {
+		padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+	}
+}
+
+/* Gallery thumbnails */
+.gallery-thumb {
+	flex-shrink: 0;
+	padding: 0.3125rem;
+	border: 1px solid var(--border);
+	border-radius: 0.75rem;
+	background: var(--surface-image);
+	transition:
+		border-color var(--duration-feedback) ease,
+		box-shadow var(--duration-feedback) ease;
+}
+.gallery-thumb img {
+	width: 3.5rem;
+	height: 3.5rem;
+	object-fit: contain;
+}
+@media (min-width: 640px) {
+	.gallery-thumb img {
+		width: 4.375rem;
+		height: 4.375rem;
+	}
+}
+@media (hover: hover) {
+	.gallery-thumb:hover {
+		border-color: var(--border-strong);
+	}
+}
+.gallery-thumb[aria-pressed="true"] {
+	border-color: var(--primary);
+	box-shadow: 0 0 0 1px var(--primary);
+}

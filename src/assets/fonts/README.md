@@ -1,15 +1,17 @@
-# Mersad
+# Fonts
 
-Mersad by Nikoloz Khipashvili, version 1.000.
+| Family              | Used for           | Weights          | License                       |
+| ------------------- | ------------------ | ---------------- | ----------------------------- |
+| Noto Serif Georgian | Headings, wordmark | 400–600 variable | `OFL-noto-serif-georgian.txt` |
+| Google Sans         | Everything else    | 400–700 variable | `OFL-google-sans.txt`         |
 
-- Font page: https://typeface.ge/ka/font/Mersad
-- Original download: https://typeface.ge/ka/font/542/download
-- Author's project: https://www.behance.net/gallery/145150505/Mersad-Free-Variable-Typeface
+Source: the `@fontsource-variable/noto-serif-georgian` 5.3.2 and
+`@fontsource-variable/google-sans` 5.3.5 npm packages. Each file was subset with
+FontTools (`pyftsubset --layout-features='*' --flavor=woff2`):
 
-The Regular (400), Medium (500), Semi Bold (600), and Bold (700) OpenType files
-from the original archive were converted to WOFF2 with FontTools 4.68.0.
-The fonts retain their original glyphs and copyright metadata, including Georgian,
-Mtavruli, Latin, and the Georgian lari symbol. Vite bundles these local files;
-the application makes no external font requests.
+- `*-georgian` / `noto-serif-georgian`: Mkhedruli, U+10D0–10FF
+- `*-latin`: ASCII plus common punctuation (see `unicode-range` in `tokens.css`)
+- `google-sans-lari`: the lari sign, U+20BE
 
-Copyright © 2022 by Nikoloz Khipashvili. All rights reserved.
+Characters outside these ranges use the system font. Vite bundles the files; the
+application makes no external font requests.

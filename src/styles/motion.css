@@ -1,0 +1,399 @@
+/* CSS-only motion: preserve page geometry; animate feedback and scene changes.
+   Movement lives under `prefers-reduced-motion: no-preference`; with reduced
+   motion only colour and opacity change. Rules of thumb: transform and opacity
+   only, ease-out for enter and exit (never ease-in), feedback under 200ms,
+   exits faster than entrances, transitions (interruptible) before keyframes. */
+:root {
+	--duration-press: 120ms;
+	--duration-feedback: 160ms;
+	--duration-enter: 240ms;
+	--duration-exit: 160ms;
+	--duration-page: 280ms;
+	--duration-drawer: 420ms;
+	--duration-drawer-exit: 280ms;
+	--duration-morph: 480ms;
+	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+	--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+	/* A damped spring (4% overshoot) for products settling into place. */
+	--ease-spring: linear(
+		0,
+		0.049,
+		0.166,
+		0.314,
+		0.467,
+		0.609,
+		0.732,
+		0.831,
+		0.907,
+		0.962,
+		1,
+		1.022,
+		1.034,
+		1.038,
+		1.037,
+		1.033,
+		1.028,
+		1.022,
+		1.016,
+		1.011,
+		1.007,
+		1.004,
+		1
+	);
+}
+
+@keyframes ui-fade-in {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes ui-fade-out {
+	to {
+		opacity: 0;
+	}
+}
+@keyframes rise-in {
+	from {
+		transform: translateY(var(--rise-distance, 8px));
+	}
+}
+@keyframes ui-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+.ui-fade-in {
+	animation: ui-fade-in var(--duration-enter) var(--ease-out);
+}
+.catalog-results {
+	transition: opacity var(--duration-feedback) ease;
+}
+
+/* The header gains its hairline once the page scrolls beneath it. */
+@supports (animation-timeline: scroll()) {
+	@keyframes header-line {
+		from {
+			border-color: transparent;
+		}
+	}
+	.site-header::before {
+		animation: header-line linear both;
+		animation-timeline: scroll(root);
+		animation-range: 0 4rem;
+	}
+}
+
+/* ---------- Sheets ----------
+   A panel travels all the way from its edge. Entry works wherever
+   @starting-style does; browsers that cannot keep a closing dialog on screen
+   simply close it. */
+.sheet {
+	--sheet-away: 100% 0;
+	opacity: 0;
+	transition-duration: var(--duration-drawer-exit);
+	transition-property: translate, opacity, display, overlay;
+	transition-timing-function: var(--ease-drawer);
+	transition-behavior: allow-discrete;
+}
+.sheet[data-side="bottom"] {
+	--sheet-away: 0 100%;
+}
+.sheet[open] {
+	opacity: 1;
+	transition-duration: var(--duration-drawer);
+	@starting-style {
+		opacity: 0;
+	}
+}
+.sheet::backdrop {
+	opacity: 0;
+	transition-duration: var(--duration-drawer-exit);
+	transition-property: opacity, display, overlay;
+	transition-timing-function: var(--ease-out);
+	transition-behavior: allow-discrete;
+}
+.sheet[open]::backdrop {
+	opacity: 1;
+	@starting-style {
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	/* The panel moves at full opacity, like a physical object. */
+	.sheet {
+		opacity: 1;
+		translate: var(--sheet-away);
+	}
+	.sheet[open] {
+		translate: 0 0;
+		@starting-style {
+			opacity: 1;
+			translate: var(--sheet-away);
+		}
+	}
+
+	/* Press feedback: the interface confirms it heard the tap. */
+	.pressable {
+		transition:
+			scale var(--duration-feedback) var(--ease-out),
+			background-color var(--duration-feedback) ease,
+			border-color var(--duration-feedback) ease,
+			color var(--duration-feedback) ease;
+	}
+	.pressable:active:not(:disabled) {
+		scale: 0.97;
+		transition-duration: var(--duration-press);
+	}
+
+	.ui-spinner {
+		animation: ui-spin 700ms linear infinite;
+	}
+
+	/* Hero: the scene recolours while one product leaves and the next arrives
+	   from the other side. Transitions, so rapid switching stays smooth. The
+	   LCP image itself is never delayed or hidden. */
+	.hero {
+		transition: background-color var(--duration-drawer) var(--ease-out);
+	}
+	.hero-product {
+		translate: 7% 0;
+		rotate: 3deg;
+		transition:
+			opacity var(--duration-exit) var(--ease-out),
+			translate var(--duration-drawer) var(--ease-out),
+			rotate var(--duration-drawer) var(--ease-out);
+	}
+	.hero-product[data-active="true"] {
+		translate: 0 0;
+		rotate: 0deg;
+		transition-duration: var(--duration-enter), 700ms, 700ms;
+		transition-timing-function:
+			var(--ease-out), var(--ease-spring), var(--ease-spring);
+	}
+	/* First view: the product is put down on its stage, once. It is visible from
+	   the first frame, so the largest paint is not delayed. */
+	@keyframes hero-settle {
+		from {
+			transform: translateY(5%) rotate(-3deg) scale(0.95);
+		}
+	}
+	.hero-stage {
+		animation: hero-settle 900ms var(--ease-spring);
+	}
+
+	/* On scroll, movement only: nothing is ever hidden waiting for a scroll. */
+	@supports ((animation-timeline: view()) and (animation-range: entry)) {
+		@keyframes product-arrive {
+			from {
+				transform: translateY(7%) scale(0.9);
+			}
+		}
+		.product-grid-lead .product-image,
+		.chooser-card-image img {
+			animation: product-arrive linear both;
+			animation-timeline: view();
+			animation-range: entry 0% cover 38%;
+		}
+		/* The range rises onto the edge of the band, each at its own pace. */
+		.brand-lineup {
+			view-timeline: --lineup block;
+			> img {
+				--rise: 24%;
+				animation: lineup-rise linear both;
+				animation-timeline: --lineup;
+				animation-range: entry 0% cover 48%;
+			}
+			> :nth-child(3n + 2) {
+				--rise: 56%;
+			}
+			> :nth-child(3n) {
+				--rise: 38%;
+			}
+		}
+		@keyframes lineup-rise {
+			from {
+				transform: translateY(var(--rise));
+			}
+		}
+	}
+	.chooser-card {
+		transition: background-color var(--duration-enter) var(--ease-out);
+	}
+	.category-row::before {
+		transition: opacity var(--duration-feedback) var(--ease-out);
+	}
+	.category-row-image img {
+		transition: scale 320ms var(--ease-out);
+	}
+
+	.action-arrow {
+		transition: translate var(--duration-feedback) var(--ease-out);
+	}
+	.product-image {
+		transition: scale 320ms var(--ease-out);
+	}
+	.site-navigation a::after {
+		transition: scale var(--duration-enter) var(--ease-out);
+	}
+	.disclosure-icon {
+		transition:
+			rotate var(--duration-enter) var(--ease-out),
+			background-color var(--duration-feedback) ease;
+	}
+	.filter-option > input::before {
+		transition: scale var(--duration-feedback) var(--ease-out);
+	}
+	.product-purchase-bar {
+		transition:
+			translate var(--duration-enter) var(--ease-out),
+			visibility var(--duration-enter);
+	}
+
+	/* Native <details>: animate to auto height where supported; elsewhere it
+	   simply opens. */
+	@supports selector(::details-content) {
+		.disclosure {
+			interpolate-size: allow-keywords;
+		}
+		.disclosure::details-content {
+			block-size: 0;
+			overflow: clip;
+			opacity: 0;
+			transition:
+				block-size var(--duration-exit) var(--ease-out),
+				opacity var(--duration-exit) var(--ease-out),
+				content-visibility var(--duration-exit) allow-discrete;
+		}
+		.disclosure[open]::details-content {
+			block-size: auto;
+			opacity: 1;
+			transition-duration: var(--duration-enter);
+		}
+	}
+
+	/* The picker grows out of its trigger. */
+	@supports (appearance: base-select) {
+		.select::picker(select) {
+			opacity: 0;
+			scale: 0.97;
+			transform-origin: top;
+			transition:
+				opacity var(--duration-feedback) var(--ease-out),
+				scale var(--duration-feedback) var(--ease-out),
+				display var(--duration-feedback) allow-discrete,
+				overlay var(--duration-feedback) allow-discrete;
+		}
+		.select:open::picker(select) {
+			opacity: 1;
+			scale: 1;
+			@starting-style {
+				opacity: 0;
+				scale: 0.97;
+			}
+		}
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (
+		pointer: fine
+	) {
+	:is(.action-link, .text-link):hover .action-arrow {
+		translate: 3px 0;
+	}
+	.category-row:hover .category-row-image img {
+		scale: 1.12;
+	}
+	.product-image-link:hover .product-image {
+		scale: 1.04;
+	}
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation: none;
+}
+
+/* The sticky header stays put above whatever moves under it. */
+.site-header {
+	view-transition-name: site-header;
+}
+::view-transition-group(site-header),
+::view-transition-new(site-header) {
+	animation: none;
+}
+::view-transition-old(site-header) {
+	display: none;
+}
+/* Never swallow a click while something is still settling. */
+::view-transition {
+	pointer-events: none;
+}
+
+/* Catalog cards gliding after a filter or sort. */
+::view-transition-group(.product-move) {
+	animation-duration: var(--duration-enter);
+	animation-timing-function: var(--ease-out);
+}
+::view-transition-old(.product-move) {
+	display: none;
+}
+::view-transition-new(.product-move) {
+	animation: none;
+}
+/* Snapshots paint above the top layer: with a sheet open, nothing may lift. */
+html:has(dialog[open]) :is(.site-header, .product-card) {
+	/* biome-ignore lint/complexity/noImportantStyles: React sets the name inline. */
+	view-transition-name: none !important;
+}
+
+/* Progressive enhancement: only path navigations receive the storefront type. */
+@supports selector(:active-view-transition-type(storefront)) {
+	/* The root snapshot is the viewport as the shopper left it, so the old page
+	   fades where it was. Naming #main instead would slide it to the new scroll
+	   position and flash the top of the page. */
+	:root:active-view-transition-type(storefront) {
+		&::view-transition {
+			background: var(--background);
+		}
+		&::view-transition-group(root) {
+			animation: none;
+		}
+		&::view-transition-old(root) {
+			animation: ui-fade-out 160ms var(--ease-out) both;
+		}
+		&::view-transition-new(root) {
+			animation: ui-fade-in var(--duration-page) var(--ease-out) both;
+		}
+	}
+
+	/* Product image expand (see lib/product-transition.ts): the clicked frame
+	   grows into the product page's main image on the iOS drawer curve while
+	   the page cross-fades around it. Both snapshots are clipped to the moving
+	   frame so arch and 4:3 frames reshape cleanly into the square gallery. */
+	::view-transition-group(product-image) {
+		animation-duration: var(--duration-morph);
+		animation-timing-function: var(--ease-drawer);
+	}
+	::view-transition-image-pair(product-image) {
+		overflow: clip;
+		border-radius: 1rem;
+	}
+	::view-transition-old(product-image),
+	::view-transition-new(product-image) {
+		height: 100%;
+		object-fit: cover;
+		animation-duration: var(--duration-morph);
+		animation-timing-function: var(--ease-out);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		/* biome-ignore lint/complexity/noImportantStyles: User motion preferences must override component effects. */
+		animation: none !important;
+	}
+}

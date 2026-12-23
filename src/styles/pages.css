@@ -1,0 +1,96 @@
+/* ---------- Policy pages ---------- */
+.reading-content {
+	max-width: 65ch;
+}
+.reading-content h2 {
+	margin-block: 2.5rem 0.75rem;
+	font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+}
+.reading-content > :first-child {
+	margin-top: 0;
+}
+.reading-content p {
+	font-size: var(--type-body);
+	line-height: var(--type-leading-reading);
+	text-wrap: pretty;
+	white-space: pre-wrap;
+}
+
+/* 404 and error pages. */
+.status-page {
+	display: grid;
+	justify-items: center;
+	padding-block: clamp(3.5rem, 10vw, 7rem);
+	text-align: center;
+}
+.status-code {
+	margin: 0 0 0.5rem;
+	color: var(--brand);
+	font-family: var(--font-display);
+	font-size: clamp(4rem, 3rem + 5vw, 7rem);
+	font-weight: 500;
+	line-height: 1;
+}
+.status-icon {
+	display: grid;
+	width: 4rem;
+	height: 4rem;
+	margin-bottom: 1.5rem;
+	place-items: center;
+	border-radius: 999px;
+	background: var(--secondary);
+	color: var(--brand);
+}
+.status-title {
+	margin: 0;
+	font-size: var(--type-title);
+	line-height: 1.25;
+	text-wrap: balance;
+}
+.status-text {
+	max-width: 32rem;
+	margin: 1rem 0 0;
+	color: var(--muted-foreground);
+	text-wrap: pretty;
+}
+.status-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.75rem;
+	margin-top: 2rem;
+}
+.status-links {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.5rem;
+	max-width: 44rem;
+	margin-top: 3rem;
+	padding-top: 2rem;
+	border-top: 1px solid var(--border);
+}
+.status-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-height: 2.75rem;
+	padding: 0.5rem 1rem;
+	border: 1px solid var(--border);
+	border-radius: 999px;
+	background: var(--card);
+	font-size: var(--type-caption);
+}
+.status-link svg {
+	color: var(--brand);
+}
+.status-link:hover {
+	border-color: var(--brand-muted);
+	background: var(--muted);
+}
+@media (max-width: 560px) {
+	.status-actions {
+		display: grid;
+		width: 100%;
+	}
+}

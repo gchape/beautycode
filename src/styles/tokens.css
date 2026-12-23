@@ -1,0 +1,207 @@
+/* ---------- Fonts ----------
+   Noto Serif Georgian gives headings contrast and character; Google Sans keeps
+   text sturdy at small sizes. Variable, self-hosted, split by script. */
+@font-face {
+	font-family: "Google Sans";
+	font-display: swap;
+	font-weight: 400 700;
+	src: url("../assets/fonts/google-sans-georgian.woff2") format("woff2");
+	unicode-range: U+10D0-10FF;
+}
+@font-face {
+	font-family: "Google Sans";
+	font-display: swap;
+	font-weight: 400 700;
+	src: url("../assets/fonts/google-sans-latin.woff2") format("woff2");
+	unicode-range:
+		U+0020-007E, U+00A0, U+00A9, U+00AB, U+00B0, U+00B7, U+00BB, U+00D7,
+		U+2010-2014, U+2018-201E, U+2022, U+2026, U+2116, U+2212;
+}
+@font-face {
+	font-family: "Google Sans";
+	font-display: swap;
+	font-weight: 400 700;
+	src: url("../assets/fonts/google-sans-lari.woff2") format("woff2");
+	unicode-range: U+20BE;
+}
+@font-face {
+	font-family: "Noto Serif Georgian";
+	font-display: swap;
+	font-weight: 400 600;
+	src: url("../assets/fonts/noto-serif-georgian.woff2") format("woff2");
+	unicode-range: U+10D0-10FF;
+}
+@font-face {
+	font-family: "Noto Serif Georgian";
+	font-display: swap;
+	font-weight: 400 600;
+	src: url("../assets/fonts/noto-serif-latin.woff2") format("woff2");
+	unicode-range:
+		U+0020-007E, U+00A0, U+00A9, U+00AB, U+00B0, U+00B7, U+00BB, U+00D7,
+		U+2010-2014, U+2018-201E, U+2022, U+2026, U+2116, U+2212;
+}
+
+/* ---------- Color ----------
+   One warm rose scale (50 = lightest) plus ivory and oxblood anchors.
+   Components use the semantic tokens below, never the raw scale or hex. */
+:root {
+	--rose-50: #fdf8f8;
+	--rose-100: #f9f1f3;
+	--rose-150: #f5eaee;
+	--rose-200: #f1dfe6;
+	--rose-300: #e4ccd5;
+	--rose-400: #c9a3b2;
+	--rose-500: #b08a99;
+	--rose-600: #7d4459;
+	--rose-700: #5c3a47;
+	--rose-800: #55202f;
+	--ivory: #fffcfa;
+	--oxblood: #2e0306;
+
+	/* Surfaces */
+	--background: var(--ivory);
+	--surface-sunken: var(--rose-50);
+	--surface-image: var(--rose-150);
+	--surface-dark: var(--oxblood);
+	--brand-deep: #6d2438;
+	--on-dark: var(--ivory);
+	--on-dark-muted: var(--rose-300);
+	--border-dark: rgb(255 255 255 / 0.16);
+	--muted: var(--rose-100);
+	--secondary: var(--rose-200);
+	--secondary-hover: var(--rose-300);
+	/* Text */
+	--foreground: var(--oxblood);
+	--muted-foreground: var(--rose-700);
+	--brand: var(--rose-600);
+	--brand-muted: var(--rose-500);
+	/* Actions */
+	--primary: var(--oxblood);
+	--primary-hover: var(--rose-800);
+	--primary-foreground: #fff;
+	--ring: var(--rose-800);
+	/* Lines */
+	--border: var(--rose-300);
+	--border-strong: var(--rose-400);
+	--input: #947d86;
+	/* Status */
+	--success: #2f6b4f;
+	--success-surface: #eaf4ee;
+	--warning: #8a5300;
+	--warning-surface: #fff4e0;
+	--destructive: #b42318;
+	--destructive-surface: #fdf0ee;
+	/* Depth */
+	--overlay: rgb(46 3 6 / 0.4);
+	/* Studio light: a soft highlight behind the product and a shaded floor, laid
+	   over any tone. The shadow follows the cutout, so products stand in it. */
+	--studio-light:
+		radial-gradient(
+			72% 68% at 50% 40%,
+			rgb(255 255 255 / 0.55),
+			rgb(255 255 255 / 0) 100%
+		),
+		linear-gradient(rgb(46 3 6 / 0) 60%, rgb(46 3 6 / 0.05));
+	--product-shadow: drop-shadow(0 1.125rem 0.875rem rgb(46 3 6 / 0.2));
+	--shadow-raised: 0 20px 60px rgb(46 3 6 / 0.14);
+
+	--radius: 0.75rem;
+	--container: 1280px;
+	--space-section: clamp(3.5rem, 6.5vw, 6rem);
+	--header-height: 3.75rem;
+
+	--type-caption: 0.875rem;
+	--type-body: clamp(1rem, 0.975rem + 0.125vw, 1.0625rem);
+	--type-title: clamp(1.75rem, 1.35rem + 1.7vw, 2.75rem);
+	--type-section: clamp(1.625rem, 1.3rem + 1.1vw, 2.25rem);
+	--type-subheading: clamp(1.125rem, 1.05rem + 0.375vw, 1.375rem);
+	--type-price: clamp(1.375rem, 1.175rem + 1vw, 1.875rem);
+	--type-leading-body: 1.6;
+	--type-leading-reading: 1.7;
+	--type-leading-heading: 1.2;
+
+	/* shadcn aliases */
+	--card: var(--background);
+	--card-foreground: var(--foreground);
+	--popover: var(--background);
+	--popover-foreground: var(--foreground);
+	--secondary-foreground: var(--foreground);
+	--accent: var(--secondary);
+	--accent-foreground: var(--foreground);
+}
+/* ---------- Product tones ----------
+   Each product owns a backdrop (lib/product-tone.ts). Anything that draws
+   `--surface-image` inside a [data-tone] follows it. All are light enough for
+   oxblood text at 4.5:1 or better. */
+[data-tone="sage"] {
+	--surface-image: #c3d2bd;
+}
+[data-tone="peach"] {
+	--surface-image: #f3c5b0;
+}
+[data-tone="blush"] {
+	--surface-image: #f6cdd3;
+}
+[data-tone="mauve"] {
+	--surface-image: #d6a1b4;
+}
+[data-tone="mist"] {
+	--surface-image: #bfd3dd;
+}
+[data-tone="honey"] {
+	--surface-image: #ebcb92;
+}
+
+@theme inline {
+	--color-surface-sunken: var(--surface-sunken);
+	--color-surface-image: var(--surface-image);
+	--color-brand: var(--brand);
+	--color-brand-muted: var(--brand-muted);
+	--color-border-strong: var(--border-strong);
+	--color-primary-hover: var(--primary-hover);
+	--color-overlay: var(--overlay);
+	--color-success: var(--success);
+	--color-success-surface: var(--success-surface);
+	--color-warning: var(--warning);
+	--color-warning-surface: var(--warning-surface);
+	--color-destructive-surface: var(--destructive-surface);
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-hover: var(--secondary-hover);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-border: var(--border);
+	--color-ring: var(--ring);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-input: var(--input);
+	--color-destructive: var(--destructive);
+	--radius-sm: calc(var(--radius) - 4px);
+	--radius-md: calc(var(--radius) - 2px);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) + 4px);
+	--text-caption: var(--type-caption);
+	--text-caption--line-height: 1.5;
+	--text-body: var(--type-body);
+	--text-body--line-height: var(--type-leading-body);
+	--text-subheading: var(--type-subheading);
+	--text-subheading--line-height: 1.4;
+	--text-price: var(--type-price);
+	--text-price--line-height: 1.4;
+	--font-sans: "Google Sans", system-ui, sans-serif;
+	--font-display: "Noto Serif Georgian", Georgia, serif;
+}
+
+@media (min-width: 1240px) {
+	:root {
+		--header-height: 4.75rem;
+	}
+}

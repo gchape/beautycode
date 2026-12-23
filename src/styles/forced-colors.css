@@ -1,0 +1,21 @@
+/* High-contrast modes drop our background colours, and with them any state
+   shown only by a fill. Give those states a system-coloured outline. */
+@media (forced-colors: active) {
+	.filter-option > input {
+		appearance: auto;
+		&::before {
+			content: none;
+		}
+	}
+	.choice-chip:has(:checked),
+	.hero-swatch[aria-pressed="true"],
+	.gallery-thumb[aria-pressed="true"],
+	.chooser-card[data-verdict="picked"],
+	.chooser-spec[data-active="true"] {
+		outline: 3px solid Highlight;
+	}
+	.chooser-card,
+	.product-card-media {
+		border: 1px solid CanvasText;
+	}
+}

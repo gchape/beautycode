@@ -1,0 +1,660 @@
+/* Home page sections, top to bottom. */
+
+/* ---------- Hero ----------
+   A full-width stage in the active product's colour. Phones stack: title,
+   product, caption, copy. From 700px the product takes the right side. */
+.hero {
+	--light-x: 50%;
+	overflow: clip;
+	/* The light is its own layer over the tone, so the tone can transition. */
+	background:
+		radial-gradient(
+			60rem 34rem at var(--light-x) 42%,
+			rgb(255 255 255 / 0.6),
+			rgb(255 255 255 / 0) 72%
+		),
+		linear-gradient(rgb(46 3 6 / 0) 60%, rgb(46 3 6 / 0.05)),
+		var(--surface-image);
+}
+.hero-layout {
+	display: grid;
+	gap: 1rem;
+	padding-block: 1.75rem 2rem;
+}
+.hero-title {
+	margin: 0;
+	font-family: var(--font-display);
+	font-size: clamp(2.5rem, 12.2vw, 4rem);
+	font-weight: 500;
+	line-height: 1.08;
+}
+.hero-stage {
+	display: grid;
+}
+.hero-stage > * {
+	grid-area: 1 / 1;
+}
+.hero-product img {
+	width: 100%;
+	height: auto;
+	aspect-ratio: 5 / 4;
+	object-fit: contain;
+	filter: var(--product-shadow);
+}
+.hero-product {
+	opacity: 0;
+}
+.hero-product[data-active="true"] {
+	opacity: 1;
+}
+.hero-picker {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+}
+.hero-caption-name {
+	display: block;
+	font-weight: 600;
+	line-height: 1.4;
+}
+/* Inline, so the arrow follows the last word when the name wraps. */
+.hero-caption-name svg {
+	display: inline;
+	margin-inline-start: 0.375rem;
+}
+/* Muted text loses too much contrast on a coloured stage. */
+.hero-caption del {
+	color: inherit;
+}
+.hero-swatches {
+	display: flex;
+	min-width: 0;
+	flex-shrink: 0;
+	gap: 0.625rem;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+.hero-swatch {
+	display: grid;
+	width: 3.5rem;
+	height: 3.5rem;
+	place-items: center;
+	border: 2px solid var(--background);
+	border-radius: 999px;
+	background: var(--surface-image);
+	cursor: pointer;
+}
+.hero-swatch[aria-pressed="true"] {
+	border-color: var(--foreground);
+}
+.hero-swatch img {
+	width: 2.5rem;
+	height: 2.5rem;
+	object-fit: contain;
+}
+.hero-copy p {
+	max-width: 42ch;
+	margin: 0 0 1.5rem;
+	line-height: var(--type-leading-reading);
+	text-wrap: pretty;
+}
+.hero-actions {
+	display: grid;
+	gap: 0.75rem;
+}
+/* Explicit breakpoints instead of wrapping: a late font can never reflow it. */
+@media (min-width: 640px) {
+	.hero-actions {
+		grid-auto-flow: column;
+		justify-content: start;
+	}
+}
+@media (min-width: 700px) {
+	.hero {
+		--light-x: 74%;
+	}
+	.hero-layout {
+		min-height: clamp(26rem, 72svh, 42rem);
+		grid-template-areas:
+			"title ."
+			"copy picker";
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		grid-template-rows: 1fr auto;
+		gap: 1.5rem 2rem;
+		padding-block: clamp(2.5rem, 4vw, 3.5rem) 2.25rem;
+	}
+	.hero-title {
+		position: relative;
+		z-index: 1;
+		grid-area: title;
+		font-size: clamp(2.5rem, 5.5vw, 5rem);
+		line-height: 1.04;
+		white-space: nowrap;
+	}
+	/* The whole column down to the caption, whatever the copy's height. The
+	   image is out of flow, so it fills the stage and never sizes it. */
+	.hero-stage {
+		position: relative;
+		grid-area: 1 / 2 / -1;
+		margin-bottom: 5.5rem;
+	}
+	.hero-product {
+		position: absolute;
+		inset: -4% -6% -2% -2%;
+	}
+	.hero-product :is(div, img) {
+		width: 100%;
+		height: 100%;
+	}
+	.hero-copy {
+		grid-area: copy;
+	}
+	.hero-picker {
+		grid-area: picker;
+		align-self: end;
+		align-items: end;
+		padding-inline-start: 2rem;
+	}
+}
+@media (min-width: 900px) {
+	.hero-swatch {
+		width: 4.25rem;
+		height: 4.25rem;
+	}
+	.hero-swatch img {
+		width: 3rem;
+		height: 3rem;
+	}
+}
+@media (700px <= width < 1240px) {
+	.hero-actions {
+		grid-auto-flow: row;
+	}
+}
+.hero-perks {
+	display: grid;
+	margin-block: 0;
+	padding: 0;
+	border-bottom: 1px solid var(--border);
+	list-style: none;
+}
+.hero-perk {
+	display: flex;
+	align-items: center;
+	gap: 0.875rem;
+	padding-block: 0.75rem;
+	font-size: var(--type-caption);
+	line-height: 1.4;
+}
+.hero-perk > svg {
+	flex-shrink: 0;
+	color: var(--brand);
+}
+.hero-perk :is(strong, small) {
+	display: block;
+	font-size: inherit;
+}
+.hero-perk strong {
+	font-weight: 600;
+}
+.hero-perk small {
+	color: var(--muted-foreground);
+}
+@media (hover: hover) {
+	.hero-perk:hover strong {
+		color: var(--brand);
+	}
+}
+@media (max-width: 639px) {
+	.hero-perks li + li {
+		border-top: 1px solid var(--border);
+	}
+}
+@media (min-width: 640px) {
+	.hero-perks {
+		grid-template-columns: repeat(3, auto);
+		justify-content: space-between;
+		gap: 1rem;
+	}
+	.hero-perk {
+		padding-block: 1.125rem;
+	}
+}
+
+/* ---------- Featured products ----------
+   Six products make two even rows of four columns: the first and the last
+   take a double width at the same height as their neighbours. */
+@media (min-width: 1100px) {
+	.product-grid-lead:has(> :nth-child(6):last-child) {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		> :is(:first-child, :last-child) {
+			grid-column: span 2;
+			.product-card-media {
+				aspect-ratio: auto;
+				contain: size;
+			}
+			.product-image {
+				position: absolute;
+				inset: 0;
+				padding: 1.25rem;
+			}
+			/* With a headline spec on the left, the product moves right. */
+			.product-image:has(+ .product-card-figure) {
+				padding-inline-start: 34%;
+			}
+			.product-card-figure {
+				display: block;
+			}
+		}
+	}
+}
+
+/* ---------- Category rows ----------
+   Large names do the work; the row fills with its product's colour. */
+.category-rows {
+	margin: 0;
+	padding: 0;
+	border-top: 1px solid var(--border);
+	list-style: none;
+}
+.category-row {
+	position: relative;
+	display: grid;
+	grid-template-columns: 5rem minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 0.125rem 1rem;
+	padding-block: 0.875rem;
+	border-bottom: 1px solid var(--border);
+}
+.category-row-image {
+	display: grid;
+	grid-row: span 2;
+	aspect-ratio: 1;
+	place-items: center;
+	border-radius: 1rem;
+	background: var(--surface-image);
+}
+.category-row-image img {
+	width: 100%;
+	height: 100%;
+	padding: 8%;
+	object-fit: contain;
+}
+.category-row h3 {
+	align-self: end;
+	margin: 0;
+	font-family: var(--font-display);
+	font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem);
+	font-weight: 500;
+	line-height: 1.2;
+}
+.category-row p {
+	grid-column: 2;
+	align-self: start;
+	margin: 0;
+	color: var(--muted-foreground);
+	font-size: var(--type-caption);
+	line-height: 1.45;
+}
+.category-row > svg {
+	grid-column: 3;
+	grid-row: 1 / span 2;
+}
+@media (width < 23em) {
+	.category-row {
+		grid-template-columns: 4rem minmax(0, 1fr) auto;
+		column-gap: 0.75rem;
+	}
+}
+@media (min-width: 900px) {
+	.category-row {
+		grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 1fr) auto;
+		gap: 1.75rem;
+		padding-block: 0.75rem;
+	}
+	.category-row-image {
+		grid-row: auto;
+	}
+	.category-row h3 {
+		align-self: center;
+	}
+	.category-row p {
+		grid-column: 3;
+		align-self: center;
+		font-size: var(--type-body);
+	}
+	.category-row > svg {
+		grid-column: 4;
+		grid-row: auto;
+	}
+}
+/* The colour bleeds past the text column so the content never moves. Only
+   where it can show: on phones it would stick out of the page. */
+@media (hover: hover) and (min-width: 900px) {
+	.category-row::before {
+		position: absolute;
+		z-index: -1;
+		inset: -1px -1.25rem;
+		border-radius: 1.5rem;
+		background: var(--surface-image);
+		opacity: 0;
+		content: "";
+	}
+	.category-row:hover::before {
+		opacity: 1;
+	}
+	.category-row:hover p {
+		color: var(--foreground);
+	}
+}
+
+/* ---------- Brand story ----------
+   A full-width dark band: one statement, one action. */
+.brand-story {
+	margin-top: var(--space-section);
+	padding-top: clamp(3.5rem, 6vw, 5.5rem);
+	overflow: clip;
+	background:
+		radial-gradient(
+			48rem 22rem at 50% 100%,
+			rgb(255 205 200 / 0.32),
+			rgb(255 205 200 / 0) 100%
+		),
+		var(--brand-deep);
+	color: var(--on-dark);
+	text-align: center;
+}
+/* The range stands on the section's bottom edge. */
+.brand-lineup {
+	display: flex;
+	justify-content: center;
+	margin-top: clamp(2rem, 4vw, 3.5rem);
+	padding-bottom: clamp(1.5rem, 3vw, 3rem);
+}
+.brand-lineup img {
+	width: clamp(7.5rem, 14vw, 13.5rem);
+	height: auto;
+	flex-shrink: 0;
+	margin-inline: clamp(-1.75rem, -1.4vw, -0.75rem);
+	aspect-ratio: 1;
+	object-fit: contain;
+	object-position: bottom;
+	filter: drop-shadow(0 0.75rem 0.75rem rgb(30 0 6 / 0.45));
+}
+.brand-story > .site-container {
+	display: grid;
+	justify-items: center;
+	gap: 1.5rem;
+}
+.brand-story p {
+	max-width: 52ch;
+	margin: 0 0 0.75rem;
+	color: var(--on-dark-muted);
+	line-height: var(--type-leading-reading);
+	text-wrap: pretty;
+}
+
+/* ---------- FAQ ---------- */
+.faq {
+	display: grid;
+	gap: 2rem clamp(2rem, 5vw, 5rem);
+	margin-bottom: var(--space-section);
+}
+@media (min-width: 1000px) {
+	.faq {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+	}
+	.faq-intro {
+		position: sticky;
+		top: calc(var(--header-height) + 2rem);
+		align-self: start;
+	}
+}
+
+/* ---------- Epilator chooser ----------
+   Two products, the same specs on the same lines (subgrid). Once a priority is
+   named, its row lights up and only the better product keeps its colour. */
+.chooser {
+	display: grid;
+	gap: 1.5rem;
+}
+.chooser-intro {
+	display: grid;
+	align-content: start;
+	justify-items: start;
+	gap: 1rem;
+}
+.chooser-priorities {
+	display: flex;
+	min-width: 0;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	> legend {
+		margin-bottom: 0.75rem;
+		padding: 0;
+		color: var(--muted-foreground);
+	}
+}
+.choice-chip {
+	display: inline-flex;
+	min-height: 2.75rem;
+	align-items: center;
+	padding: 0.375rem 0.9375rem;
+	border: 1px solid var(--border-strong);
+	border-radius: 999px;
+	font-size: var(--type-caption);
+	font-weight: 600;
+	cursor: pointer;
+	user-select: none;
+}
+.choice-chip:has(:checked) {
+	border-color: var(--primary);
+	background: var(--primary);
+	color: var(--primary-foreground);
+}
+.choice-chip:has(:focus-visible) {
+	outline: 2px solid var(--ring);
+	outline-offset: 2px;
+}
+@media (hover: hover) {
+	.choice-chip:not(:has(:checked)):hover {
+		border-color: var(--brand-muted);
+		background: var(--muted);
+	}
+}
+/* Two lines are always reserved, so an answer never moves the cards. */
+.chooser-answer {
+	min-height: 3.2em;
+	max-width: 40ch;
+	margin: 0;
+	text-wrap: pretty;
+}
+.chooser-cards {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	column-gap: clamp(0.75rem, 1.5vw, 1.25rem);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	> li {
+		display: grid;
+		grid-row: span calc(var(--specs) + 3);
+		grid-template-rows: subgrid;
+	}
+}
+.chooser-card {
+	display: grid;
+	min-width: 0;
+	grid-row: 1 / -1;
+	grid-template-rows: subgrid;
+	padding: clamp(0.75rem, 1.5vw, 1.25rem);
+	border-radius: 1.5rem;
+	background: var(--studio-light), var(--surface-image);
+	overflow-wrap: anywhere;
+	/* Muted text loses too much contrast on the tones. */
+	& del {
+		color: inherit;
+	}
+	& > h3 {
+		margin: 0.75rem 0 0.5rem;
+		font-size: var(--type-body);
+		line-height: 1.35;
+	}
+	& > dl {
+		display: grid;
+		grid-row: span var(--specs);
+		grid-template-rows: subgrid;
+		margin: 0;
+	}
+	& > a:last-child {
+		margin-top: 0.75rem;
+	}
+}
+.chooser-card[data-verdict="passed"] {
+	background: var(--muted);
+}
+.chooser-card-image {
+	position: relative;
+	display: block;
+	border-radius: 1rem;
+	& img {
+		width: 100%;
+		height: auto;
+		aspect-ratio: 3 / 2;
+		object-fit: contain;
+		filter: var(--product-shadow);
+	}
+}
+.chooser-recommended {
+	position: absolute;
+	inset: 0 auto auto 0;
+	padding: 0.1875rem 0.625rem;
+	border-radius: 999px;
+	background: var(--primary);
+	color: var(--primary-foreground);
+	font-size: 0.75rem;
+	font-weight: 600;
+}
+.chooser-spec {
+	position: relative;
+	display: grid;
+	align-content: start;
+	margin-inline: -0.375rem;
+	padding: 0.5rem 0.375rem;
+	border-top: 1px solid rgb(46 3 6 / 0.14);
+	font-size: var(--type-caption);
+	line-height: 1.45;
+	& dd {
+		margin: 0;
+	}
+	/* Phones: beside the label, so the value keeps the full width. */
+	& svg {
+		position: absolute;
+		inset: 0.625rem 0.375rem auto auto;
+	}
+}
+.chooser-spec[data-best="true"] dd {
+	font-weight: 600;
+}
+.chooser-spec[data-active="true"] {
+	border-radius: 0.625rem;
+	border-top-color: transparent;
+	background: rgb(255 252 250 / 0.7);
+}
+.chooser-footer {
+	display: grid;
+	justify-items: start;
+	gap: 0.5rem;
+	& p {
+		margin: 0;
+		color: var(--muted-foreground);
+		font-size: var(--type-caption);
+	}
+	& strong {
+		color: var(--foreground);
+		font-weight: 600;
+	}
+}
+@media (min-width: 640px) {
+	.chooser-spec {
+		grid-template-columns: 7.75rem minmax(0, 1fr);
+		gap: 0.5rem;
+		& dd {
+			padding-inline-end: 1.5rem;
+		}
+	}
+}
+@media (min-width: 1000px) {
+	.chooser {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+		grid-template-rows: 1fr auto;
+		gap: 1rem clamp(2rem, 5vw, 4.5rem);
+	}
+	.chooser-intro {
+		gap: 1.5rem;
+	}
+	/* The cards set the height; the footer closes the left column. */
+	.chooser-cards {
+		grid-area: 1 / 2 / span 2;
+	}
+	.chooser-footer {
+		align-self: end;
+	}
+}
+
+/* ---------- Home: customer reviews ----------
+   A snapping row: about 1.15 cards on phones (the peek says "swipe"),
+   three-plus on desktop. */
+.reviews-track {
+	display: grid;
+	grid-auto-columns: min(85%, 22rem);
+	grid-auto-flow: column;
+	gap: 1rem;
+	margin: 0;
+	padding: 0 0 0.75rem;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	list-style: none;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: thin;
+}
+.reviews-slide {
+	display: flex;
+	scroll-snap-align: start;
+}
+.review-card {
+	display: flex;
+	width: 100%;
+	flex-direction: column;
+	margin: 0;
+	padding: 1.25rem;
+	border: 1px solid var(--border);
+	border-radius: 1.5rem;
+	background: var(--background);
+}
+.review-text {
+	display: -webkit-box;
+	margin: 0.75rem 0 0;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 7;
+	line-clamp: 7;
+	line-height: var(--type-leading-reading);
+	text-wrap: pretty;
+}
+.review-avatar {
+	display: grid;
+	width: 2.5rem;
+	height: 2.5rem;
+	flex-shrink: 0;
+	place-items: center;
+	border-radius: 999px;
+	background: var(--muted);
+	color: var(--brand);
+	font-weight: 700;
+}

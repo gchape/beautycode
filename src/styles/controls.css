@@ -1,0 +1,242 @@
+/* Shared controls: fields, choice inputs, select, links, disclosure, sheet. */
+
+/* ---------- Fields ---------- */
+.input,
+.select {
+	width: 100%;
+	min-width: 0;
+	min-height: 2.75rem;
+	padding: 0.25rem 0.75rem;
+	border: 1px solid var(--input);
+	border-radius: 0.75rem;
+	background: var(--background);
+	color: var(--foreground);
+	/* 16px keeps iOS from zooming into the focused field. */
+	font-size: 1rem;
+}
+@media (min-width: 640px) {
+	.input,
+	.select {
+		min-height: 2.5rem;
+		font-size: var(--type-caption);
+	}
+}
+
+/* ---------- Select ----------
+   Native everywhere. Where the picker itself can be styled, brand it. */
+.select {
+	padding-inline: 1rem;
+	border-color: var(--border-strong);
+	border-radius: 999px;
+	font-weight: 600;
+	cursor: pointer;
+}
+@media (hover: hover) {
+	.select:hover {
+		border-color: var(--brand-muted);
+	}
+}
+@supports (appearance: base-select) {
+	.select,
+	.select::picker(select) {
+		appearance: base-select;
+	}
+	.select {
+		align-items: center;
+		justify-content: space-between;
+	}
+	.select::picker-icon {
+		width: 0.5rem;
+		height: 0.5rem;
+		border: solid var(--brand);
+		border-width: 0 1.5px 1.5px 0;
+		content: "";
+		rotate: 45deg;
+		translate: 0 -25%;
+	}
+	.select::picker(select) {
+		margin-block: 0.375rem;
+		padding: 0.375rem;
+		border: 1px solid var(--border);
+		border-radius: 1.125rem;
+		background: var(--background);
+		box-shadow: var(--shadow-raised);
+	}
+	.select option {
+		min-height: 2.5rem;
+		align-items: center;
+		padding: 0.5rem 0.75rem;
+		border-radius: 0.75rem;
+		font-weight: 400;
+	}
+	.select option:is(:hover, :focus-visible) {
+		outline: none;
+		background: var(--muted);
+	}
+	.select option:checked {
+		font-weight: 600;
+	}
+	.select option::checkmark {
+		order: 1;
+		margin-left: auto;
+		color: var(--brand);
+	}
+}
+
+/* ---------- Links and chips ---------- */
+.text-link {
+	display: inline-flex;
+	min-height: 2.75rem;
+	align-items: center;
+	gap: 0.5rem;
+	font-size: var(--type-caption);
+	font-weight: 600;
+	text-decoration: underline;
+	text-decoration-color: var(--border-strong);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.4em;
+}
+@media (hover: hover) {
+	.text-link:hover {
+		color: var(--brand);
+		text-decoration-color: currentColor;
+	}
+}
+.filter-chip {
+	display: inline-flex;
+	min-height: 2.5rem;
+	max-width: 100%;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.25rem 0.875rem;
+	border: 1px solid var(--border-strong);
+	border-radius: 999px;
+	background: var(--muted);
+	font-size: var(--type-caption);
+	font-weight: 600;
+	text-align: left;
+}
+@media (hover: hover) {
+	.filter-chip:hover {
+		border-color: var(--primary);
+	}
+}
+
+/* ---------- Disclosure ----------
+   Hairline rows instead of boxes: the questions read as one list. */
+.disclosure-group {
+	border-bottom: 1px solid var(--border);
+}
+.disclosure {
+	border-top: 1px solid var(--border);
+}
+.disclosure > summary {
+	display: flex;
+	min-height: 4rem;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding-block: 0.875rem;
+	font-weight: 600;
+	line-height: 1.4;
+	cursor: pointer;
+	list-style: none;
+}
+.disclosure > summary::-webkit-details-marker {
+	display: none;
+}
+.disclosure-icon {
+	display: grid;
+	width: 2.25rem;
+	height: 2.25rem;
+	flex-shrink: 0;
+	place-items: center;
+	border-radius: 999px;
+	background: var(--muted);
+	color: var(--brand);
+}
+/* Plus turns into a close mark. */
+.disclosure[open] .disclosure-icon {
+	background: var(--secondary);
+	rotate: 45deg;
+}
+@media (hover: hover) {
+	.disclosure > summary:hover {
+		color: var(--brand);
+	}
+	.disclosure > summary:hover .disclosure-icon {
+		background: var(--secondary);
+	}
+}
+.disclosure-body {
+	max-width: 65ch;
+	padding: 0 3.25rem 1.25rem 0;
+	color: var(--muted-foreground);
+	line-height: var(--type-leading-reading);
+	text-wrap: pretty;
+}
+.disclosure-body > p {
+	margin: 0 0 0.75rem;
+}
+.disclosure-body > .text-link {
+	color: var(--foreground);
+}
+
+/* ---------- Sheet (native <dialog>) ---------- */
+.sheet {
+	position: fixed;
+	z-index: 50;
+	max-width: none;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	overscroll-behavior: contain;
+	border: 0;
+	background: var(--background);
+	color: var(--foreground);
+	box-shadow: var(--shadow-raised);
+}
+.sheet[open] {
+	display: flex;
+	flex-direction: column;
+}
+.sheet[data-side="right"] {
+	inset: 0 0 0 auto;
+	width: min(100%, 26rem);
+	height: 100dvh;
+}
+.sheet[data-side="bottom"] {
+	inset: auto 0 0;
+	width: 100%;
+	max-height: 88dvh;
+	border-radius: 1.5rem 1.5rem 0 0;
+}
+.sheet::backdrop {
+	/* A scroll container, so gestures on the backdrop never move the page. */
+	overflow: hidden;
+	overscroll-behavior: contain;
+	background: var(--overlay);
+}
+.sheet-header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: max(1.25rem, env(safe-area-inset-top)) 1.25rem 1rem;
+	border-bottom: 1px solid var(--border);
+}
+.sheet[data-side="bottom"] .sheet-header {
+	padding-top: 1.25rem;
+}
+.sheet-body {
+	flex: 1;
+	min-height: 0;
+	padding: 1.25rem;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+.sheet-footer {
+	padding: 1rem 1.25rem max(1rem, env(safe-area-inset-bottom));
+	border-top: 1px solid var(--border);
+}
