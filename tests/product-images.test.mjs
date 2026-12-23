@@ -6,6 +6,10 @@ const original =
 	"https://res.cloudinary.com/demo/image/upload/v123/products/photo.webp";
 test("delivery preserves asset version and requests Cloudinary optimization", () => {
 	const url = cloudinaryUrl(original, 640);
+	assert.equal(
+		url,
+		"https://res.cloudinary.com/demo/image/upload/c_scale,w_640/f_auto/q_auto/v123/products/photo.webp",
+	);
 	assert.match(url, /c_scale,w_640/);
 	assert.match(url, /f_auto/);
 	assert.match(url, /q_auto/);

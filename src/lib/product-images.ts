@@ -1,7 +1,14 @@
-import { Cloudinary } from "@cloudinary/url-gen";
-import { scale } from "@cloudinary/url-gen/actions/resize";
+interface CloudinaryImage {
+	cloudName: string;
+	version?: string;
+	publicId: string;
+}
 
-function parseCloudinaryImage(src: string) {
+const productWidths = [160, 240, 320, 400, 480, 640, 800, 960, 1200];
+const thumbnailWidths = [80, 160];
+
+/** Null for anything we must not rewrite: local, signed or transformed URLs. */
+function parseCloudinaryImage(src: string): CloudinaryImage | null {
 	const match =
 		/^https:\/\/res\.cloudinary\.com\/([\w-]+)\/image\/upload\/(?:v(\d+)\/)?([^?#,]+)$/.exec(
 			src,
@@ -12,21 +19,14 @@ function parseCloudinaryImage(src: string) {
 	return { cloudName, version, publicId };
 }
 
+/** Delivery URL: scaled, with automatic quality and (by default) format. */
 function imageUrl(
-	image: NonNullable<ReturnType<typeof parseCloudinaryImage>>,
+	{ cloudName, version, publicId }: CloudinaryImage,
 	width: number,
-	format: "auto" | "jpg",
+	format: "auto" | "jpg" = "auto",
 ) {
-	const asset = new Cloudinary({
-		cloud: { cloudName: image.cloudName },
-		url: { secure: true, analytics: false },
-	})
-		.image(image.publicId)
-		.resize(scale().width(width))
-		.format(format)
-		.quality("auto");
-	if (image.version) asset.setVersion(image.version);
-	return asset.toURL();
+	const path = version ? `v${version}/${publicId}` : publicId;
+	return `https://res.cloudinary.com/${cloudName}/image/upload/c_scale,w_${width}/f_${format}/q_auto/${path}`;
 }
 
 export function cloudinaryUrl(
@@ -45,14 +45,12 @@ export function productImageProps(
 ) {
 	const image = parseCloudinaryImage(src);
 	if (!image) return { src };
-	const widths =
-		variant === "thumbnail"
-			? [80, 160]
-			: [160, 240, 320, 400, 480, 640, 800, 960, 1200];
+	const thumbnail = variant === "thumbnail";
+	const widths = thumbnail ? thumbnailWidths : productWidths;
 	return {
-		src: imageUrl(image, variant === "thumbnail" ? 160 : 800, "auto"),
+		src: imageUrl(image, thumbnail ? 160 : 800),
 		srcSet: widths
-			.map((width) => `${imageUrl(image, width, "auto")} ${width}w`)
+			.map((width) => `${imageUrl(image, width)} ${width}w`)
 			.join(", "),
 		sizes,
 	};
