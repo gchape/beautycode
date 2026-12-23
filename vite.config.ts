@@ -1,10 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import tailwindcss from "@tailwindcss/vite";
-import { devtools } from "@tanstack/devtools-vite";
-
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
-
 import viteReact from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 import { defineConfig, loadEnv, type Plugin } from "vite";
@@ -96,7 +93,6 @@ const config = defineConfig(({ command, mode }) => {
 						),
 					]
 				: []),
-			devtools(),
 			nitro({ rollupConfig: { external: [/^@sentry\//] } }),
 			tailwindcss(),
 			tanstackStart(),
