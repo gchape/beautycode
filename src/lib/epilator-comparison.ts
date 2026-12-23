@@ -1,8 +1,5 @@
 import { finalPrice, money, type PublicProduct } from "../data/catalog.ts";
-import {
-	comparisonValue,
-	epilatorComparisonFields,
-} from "./product-highlights.ts";
+import { comparisonValue, epilatorComparisonFields } from "./epilator-specs.ts";
 
 /** A priority where exactly one product comes out ahead. */
 export interface Advantage {
