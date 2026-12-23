@@ -38,20 +38,40 @@ test("each priority names one winner with its evidence", () => {
 	assert.equal(byKey.power.winner, 0);
 	assert.equal(byKey.power.reason, "სიმძლავრის 9 დონე");
 	assert.equal(byKey.kit.reason, "2 თავაკი და დამცავი სათვალე");
-	assert.equal(byKey.modes.reason, "3 რეჟიმი: HR, SC, RA");
+	assert.equal(byKey.modes.reason, "3 რეჟიმი");
+});
+
+test("rows show every product's value, without codes or repeated labels", () => {
+	const { rows } = compareEpilators([premium, basic]);
+	assert.deepEqual(
+		rows.map(({ key }) => key),
+		["power", "kit", "modes"],
+	);
+	const [power, kit, modes] = rows;
+	assert.deepEqual(power.values, [["9 დონე"], ["5 დონე"]]);
+	assert.deepEqual(kit.values, [["2 თავაკი და დამცავი სათვალე"], []]);
+	assert.deepEqual(modes.values, [
+		["ეპილაციის", "კანის მოვლის", "აკნეს საწინააღმდეგო"],
+		["ავტომატური"],
+	]);
 });
 
 test("specs at the same level are shared once, in the shortest wording", () => {
 	const { shared } = compareEpilators([premium, basic]);
 	assert.deepEqual(shared, [
 		"1 მილიონი იმპულსი",
-		"მოყინვის ფუნქცია",
+		// "Freezing" and "cooling" are not the same promise: use the general name.
+		"გაგრილება",
 		"5-წლიანი გარანტია",
 	]);
 });
 
 test("ties and single products produce no winner", () => {
-	assert.deepEqual(compareEpilators([basic]), { advantages: [], shared: [] });
+	assert.deepEqual(compareEpilators([basic]), {
+		advantages: [],
+		rows: [],
+		shared: [],
+	});
 	const { advantages } = compareEpilators([basic, { ...basic }]);
 	assert.deepEqual(advantages, []);
 });
